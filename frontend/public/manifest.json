@@ -1,0 +1,17 @@
+{
+  "name": "Rakt Setu — Blood Donation Mobilisation Platform",
+  "short_name": "Rakt Setu",
+  "description": "Connecting Lives, One Drop at a Time. Intelligent blood donation campaign mobilisation and turnout platform.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#B91C1C",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

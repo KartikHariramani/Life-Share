@@ -87,7 +87,7 @@ class Registration(Base):
     prediction_explanation = Column(Text, nullable=True)
     last_scored_at = Column(DateTime, default=utc_now)
     reminder_stage = Column(String(50), default="none") # none, t_minus_3, t_minus_1, t_day
-    qr_token = Column(String(100), unique=True, index=True, default=generate_uuid)
+    qr_token = Column(String(500), unique=True, index=True, default=generate_uuid)
     qr_used = Column(Boolean, default=False)
     created_at = Column(DateTime, default=utc_now)
     updated_at = Column(DateTime, default=utc_now, onupdate=utc_now)

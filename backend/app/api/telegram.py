@@ -15,22 +15,25 @@ router = APIRouter(prefix="/telegram", tags=["Telegram Bot"])
 @router.get("/bot-status")
 async def get_bot_status():
     """
-    Check active status of the official Telegram Bot (@life_share_bot).
+    Check active status of the configured Telegram Bot.
     """
+    from app.core.config import settings
+    default_username = settings.TELEGRAM_BOT_USERNAME.lstrip("@") or "rakt_setu_bot"
     info = await telegram_service.get_bot_info()
     if info:
+        uname = info.get("username", default_username)
         return {
             "online": True,
-            "bot_name": info.get("first_name", "LifeShare"),
-            "username": f"@{info.get('username', 'life_share_bot')}",
+            "bot_name": info.get("first_name", "Rakt Setu"),
+            "username": f"@{uname}",
             "bot_id": info.get("id"),
-            "link": f"https://t.me/{info.get('username', 'life_share_bot')}"
+            "link": f"https://t.me/{uname}"
         }
     return {
         "online": False,
-        "bot_name": "LifeShare Bot",
-        "username": "@life_share_bot",
-        "link": "https://t.me/life_share_bot"
+        "bot_name": "Rakt Setu Bot",
+        "username": f"@{default_username}",
+        "link": f"https://t.me/{default_username}"
     }
 
 @router.post("/webhook")

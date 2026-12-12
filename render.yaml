@@ -1,9 +1,9 @@
-# Life Share Backend — Render.com Deployment Configuration
+# Rakt Setu Backend — Render.com Deployment Configuration
 # https://render.com/docs/deploy-fastapi
 
 services:
   - type: web
-    name: lifeshare-backend
+    name: raktsetu-backend
     runtime: python
     rootDir: backend
     buildCommand: pip install -r requirements.txt
@@ -20,7 +20,7 @@ services:
       - key: TELEGRAM_BOT_TOKEN
         sync: false
       - key: TELEGRAM_BOT_USERNAME
-        value: life_share_bot
+        value: rakt_setu_bot
       - key: OLLAMA_BASE_URL
         value: ""  # Disabled in production; graceful fallback
       - key: OLLAMA_MODEL

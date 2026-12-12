@@ -42,14 +42,26 @@ class QRService:
         Volunteer administrative attendance check-in verification.
         Validates token, enforces single-use, blocks duplicate scans, and records attendance.
         """
-        # Find registration by secure token
-        reg = db.query(Registration).filter(Registration.qr_token == qr_token.strip()).first()
-        
+        from jose import jwt, JWTError
+        from app.core.config import settings
+
+        reg = None
+        try:
+            payload = jwt.decode(qr_token.strip(), settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+            reg_id = payload.get("reg_id")
+            if reg_id:
+                reg = db.query(Registration).filter(Registration.id == reg_id).first()
+        except Exception:
+            pass
+
+        if not reg:
+            reg = db.query(Registration).filter(Registration.qr_token == qr_token.strip()).first()
+            
         if not reg:
             return {
                 "valid": False,
                 "status": "invalid_token",
-                "message": "Invalid QR Token. No matching registration found in Life Share."
+                "message": "Invalid or expired QR Pass."
             }
 
         if campaign_id and reg.campaign_id != campaign_id:

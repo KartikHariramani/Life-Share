@@ -136,6 +136,16 @@ def create_campaign(
     """
     Create campaign. Automatically segments time windows into slots and sets status to pending_verification.
     """
+    if campaign_in.target_count is None or campaign_in.target_count < 1:
+        raise HTTPException(status_code=400, detail="Target donor count must be at least 1.")
+    try:
+        s_check = datetime.strptime(campaign_in.start_time, "%H:%M")
+        e_check = datetime.strptime(campaign_in.end_time, "%H:%M")
+        if e_check <= s_check:
+            raise HTTPException(status_code=400, detail="Campaign end time must be after start time.")
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Start time and end time must use HH:MM format.")
+
     new_campaign = Campaign(
         organizer_id=current_user.id,
         name=campaign_in.name,

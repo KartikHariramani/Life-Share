@@ -1,6 +1,6 @@
 -- ==============================================================================
--- LIFE SHARE: Supabase PostgreSQL Schema & Row Level Security (RLS)
--- Tagline: Connecting People. Mobilising Blood. Saving Lives.
+-- RAKT SETU: Supabase PostgreSQL Schema & Row Level Security (RLS)
+-- Tagline: Connecting Lives, One Drop at a Time
 -- Problem Statement: R2-P3 — Intelligent Blood Donation Mobilisation & Turnout Platform
 -- ==============================================================================
 

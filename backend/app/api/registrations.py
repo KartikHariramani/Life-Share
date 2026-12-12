@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
@@ -90,19 +90,28 @@ async def create_registration(
     if existing_active_regs >= slot_capacity:
         initial_status = "waitlisted"
 
-    # Generate secure random token
-    qr_token = f"LS-QR-{uuid.uuid4().hex[:12].upper()}"
-
     new_reg = Registration(
         campaign_id=campaign.id,
         donor_id=donor.id,
         slot_id=slot.id if slot else None,
         slot_time=reg_in.slot_time,
         status=initial_status,
-        qr_token=qr_token,
         qr_used=False
     )
     db.add(new_reg)
+    db.flush()  # To get new_reg.id
+
+    from jose import jwt
+    from app.core.config import settings
+    token_payload = {
+        "reg_id": new_reg.id,
+        "donor_id": donor.id,
+        "campaign_id": campaign.id,
+        "exp": datetime.now(timezone.utc) + timedelta(days=30)
+    }
+    qr_token = jwt.encode(token_payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+    new_reg.qr_token = qr_token
+    
     db.commit()
     db.refresh(new_reg)
 

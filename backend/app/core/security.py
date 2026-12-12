@@ -14,9 +14,9 @@ def get_password_hash(password: str) -> str:
     return hashlib.sha256((salt + password).encode("utf-8")).hexdigest()
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    if plain_password == hashed_password:
-        return True
-    return get_password_hash(plain_password) == hashed_password
+    if not plain_password or not hashed_password:
+        return False
+    return secrets.compare_digest(get_password_hash(plain_password), hashed_password)
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
     to_encode = data.copy()

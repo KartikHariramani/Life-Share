@@ -1,5 +1,5 @@
-# LIFE SHARE
-### “Connecting People. Mobilising Blood. Saving Lives.”
+# RAKT SETU
+### “Connecting Lives, One Drop at a Time”
 
 > **Problem Statement**: R2-P3 — Intelligent Blood Donation Mobilisation & Turnout Platform  
 > **Target Outcome**: Converting **Intention → Registration → Confirmation → Actual Arrival** through machine learning attendance prediction, explicit consent management, dynamic queue rebalancing, and QR-based attendance verification.
@@ -8,7 +8,7 @@
 
 ## 1. Product Vision & Continuous Mobilisation Loop
 
-The fundamental problem in blood donation drives is not a lack of people willing to donate — it is the conversion drop-off between registration and physical attendance. Life Share powers an unbroken loop of accountability:
+The fundamental problem in blood donation drives is not a lack of people willing to donate — it is the conversion drop-off between registration and physical attendance. Rakt Setu powers an unbroken loop of accountability:
 
 ```
 Campaign Creation 
@@ -40,7 +40,7 @@ Predicted vs. Actual Telemetry & Immutable Audit Trail
 
 ## 2. Product Boundary (Strict Non-Medical System)
 
-Life Share is strictly an **intelligent campaign mobilisation and turnout layer**:
+Rakt Setu is strictly an **intelligent campaign mobilisation and turnout layer**:
 - ❌ **NOT INCLUDED**: Medical eligibility decisions, clinical screening, laboratory diagnosis, blood testing, hospital blood banking, phlebotomy collection workflow.
 - ✅ **INCLUDED**: Campaign creation, administrative verification, donor time-slot booking, explicit 2-tier communication consent, machine-learning turnout prediction, automated reminders, dynamic queue rebalancing on cancellation, volunteer QR check-in, and audit logging.
 
@@ -106,7 +106,7 @@ npm run dev
 
 ## 6. Hackathon 14-Step Demo Walkthrough
 
-Life Share includes an integrated **"1-Click Hackathon Scenario"** button in the top demo banner and a dedicated **Demo Studio (`/demo`)**:
+Rakt Setu includes a clear end-to-end mobilisation workflow:
 1. **Organizer creates campaign**: *GCOEN Blood Donation Drive 2026* (Target: 200 donors). Status: `pending_verification`.
 2. **Admin reviews & approves**: Status becomes `live` (Audit logged).
 3. **Campaign is discoverable** publicly on `/campaigns`.
@@ -141,5 +141,5 @@ Supabase migration script is located in `supabase/migrations/001_initial_schema.
 ---
 
 ## 8. License
-Built for the Hackathon R2-P3 Intelligent Turnout Challenge.  
-© 2026 Life Share. All rights reserved.
+Built for the Rakt Setu Intelligent Turnout Platform.  
+© 2026 Rakt Setu. All rights reserved.

@@ -15,7 +15,7 @@ class ProductionWorker:
 
     async def start(self):
         self._is_running = True
-        logger.info("Life Share Production Background Worker started.")
+        logger.info("Rakt Setu Production Background Worker started.")
         while self._is_running:
             try:
                 await self.process_scheduled_reminders()

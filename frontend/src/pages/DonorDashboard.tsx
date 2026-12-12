@@ -81,7 +81,7 @@ export const DonorDashboard: React.FC<DonorDashboardProps> = ({ setCurrentTab })
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Top Banner */}
-      <div className="bg-gradient-to-r from-slate-900 to-navy-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-brand-900/60 text-brand-300 border border-brand-700/60">
             <Heart className="w-3 h-3 fill-current" />
@@ -123,13 +123,13 @@ export const DonorDashboard: React.FC<DonorDashboardProps> = ({ setCurrentTab })
               <span className="px-2 py-0.5 rounded-full bg-emerald-900/40 text-emerald-400 border border-emerald-800 text-[10px] font-bold">ACTIVE</span>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              Connect with <strong className="text-white">@life_share_bot</strong> to receive instant slot confirmations, reminders, and waitlist promotion alerts.
+              Connect with <strong className="text-white">@rakt_setu_bot</strong> to receive instant slot confirmations, reminders, and waitlist promotion alerts.
             </p>
           </div>
         </div>
 
         <a
-          href={`https://t.me/life_share_bot?start=${user?.id}`}
+          href={`https://t.me/rakt_setu_bot?start=${user?.id}`}
           target="_blank"
           rel="noopener noreferrer"
           className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition-all flex-shrink-0"

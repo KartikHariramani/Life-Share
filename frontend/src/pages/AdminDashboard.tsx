@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Campaign, AuditLog } from '../types';
-import { campaignService, analyticsService, auditService } from '../services/api';
+import { campaignService, analyticsService, auditService, authService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { 
   ShieldCheck, 

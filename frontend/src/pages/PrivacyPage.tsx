@@ -20,7 +20,7 @@ export const PrivacyPage: React.FC = () => {
         <div className="space-y-2">
           <h2 className="text-sm font-bold text-slate-900">1. Explicit 2-Tier Consent Architecture</h2>
           <p>
-            Life Share treats donor consent as a core architectural primitive. We separate consent into:
+            Rakt Setu treats donor consent as a core architectural primitive. We separate consent into:
           </p>
           <ul className="list-disc pl-5 space-y-1 text-slate-500">
             <li><strong>Campaign-Specific Notifications:</strong> Slot confirmations, day-before reminders, and waitlist promotion alerts for an enrolled drive.</li>
@@ -47,7 +47,7 @@ export const PrivacyPage: React.FC = () => {
         <div className="space-y-2">
           <h2 className="text-sm font-bold text-slate-900">3. Non-Medical Data Guarantee</h2>
           <p>
-            Life Share does not request, store, or process sensitive medical health records, blood test results, or clinical diagnostic questionnaires. QR check-in tokens contain only cryptographically secure random identifiers without exposing personal medical information.
+            Rakt Setu does not request, store, or process sensitive medical health records, blood test results, or clinical diagnostic questionnaires. QR check-in tokens contain only cryptographically secure random identifiers without exposing personal medical information.
           </p>
         </div>
       </div>

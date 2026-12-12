@@ -87,8 +87,8 @@ export const CampaignsPage: React.FC<CampaignsPageProps> = ({ setCurrentTab, set
         ) : !error && campaigns.length === 0 ? (
           <div className="col-span-full py-20 text-center">
             <Droplet className="w-16 h-16 text-slate-400 mx-auto mb-4" />
-            <p className="text-xl font-bold text-slate-800 mb-2">No campaigns found</p>
-            <p className="text-sm text-slate-500">Try a different search term or check back later.</p>
+            <p className="text-xl font-bold text-slate-800 mb-2">No campaigns available</p>
+            <p className="text-sm text-slate-500">There are no campaigns matching your criteria.</p>
           </div>
         ) : (
           campaigns.map((camp) => (

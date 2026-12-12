@@ -19,7 +19,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const refreshUser = async () => {
     try {
-      const token = localStorage.getItem('lifeshare_token');
+      const token = localStorage.getItem('raktsetu_token') || localStorage.getItem('lifeshare_token');
       if (token) {
         const u = await authService.getMe();
         setUser(u);
@@ -28,6 +28,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     } catch (e) {
       console.error("Auth fetch error:", e);
+      localStorage.removeItem('raktsetu_token');
       localStorage.removeItem('lifeshare_token');
       setUser(null);
     } finally {
@@ -43,7 +44,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setLoading(true);
     try {
       const data = await authService.login(email, pass);
-      localStorage.setItem('lifeshare_token', data.access_token);
+      localStorage.setItem('raktsetu_token', data.access_token);
+      localStorage.removeItem('lifeshare_token');
       setUser(data.user);
     } finally {
       setLoading(false);
@@ -51,6 +53,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = () => {
+    localStorage.removeItem('raktsetu_token');
     localStorage.removeItem('lifeshare_token');
     setUser(null);
   };

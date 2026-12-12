@@ -8,10 +8,10 @@ export const AboutPage: React.FC = () => {
       <div className="text-center space-y-3">
         <Logo size="lg" className="justify-center mb-4" />
         <h1 className="text-3xl sm:text-4xl font-black text-slate-900">
-          About Life Share
+          About Rakt Setu
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 max-w-xl mx-auto">
-          “Connecting People. Mobilising Blood. Saving Lives.”
+          “Connecting Lives, One Drop at a Time.”
         </p>
       </div>
 
@@ -22,7 +22,7 @@ export const AboutPage: React.FC = () => {
             The fundamental bottleneck in blood donation drives is not a lack of generous people willing to help — it is the conversion drop-off between intention, registration, confirmation, and actual physical arrival at the venue.
           </p>
           <p>
-            Life Share provides the intelligent mobilisation layer that bridges this gap. By utilizing attendance prediction, personalized communication, explicit consent governance, and automated dynamic queue rebalancing, we ensure no donor slot is wasted.
+            Rakt Setu provides the intelligent mobilisation layer that bridges this gap. By utilizing attendance prediction, personalized communication, explicit consent governance, and automated dynamic queue rebalancing, we ensure no donor slot is wasted.
           </p>
         </div>
 
@@ -54,7 +54,7 @@ export const AboutPage: React.FC = () => {
             <span>Strict Healthcare System Boundaries</span>
           </h3>
           <p className="text-xs text-slate-400 leading-normal">
-            Life Share is strictly an intelligent mobilisation and administrative check-in system. It does not perform clinical eligibility determinations, medical screening, laboratory testing, or hospital blood banking. All clinical decisions remain exclusively with certified medical doctors and healthcare staff at the venue.
+            Rakt Setu is strictly an intelligent mobilisation and administrative check-in system. It does not perform clinical eligibility determinations, medical screening, laboratory testing, or hospital blood banking. All clinical decisions remain exclusively with certified medical doctors and healthcare staff at the venue.
           </p>
         </div>
       </div>

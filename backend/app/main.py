@@ -48,7 +48,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
-    description="Life Share: Intelligent Blood Donation Mobilisation & Turnout Platform API",
+    description="Rakt Setu: Connecting Lives, One Drop at a Time — Intelligent Blood Donation Mobilisation & Turnout Platform API",
     lifespan=lifespan
 )
 
@@ -79,8 +79,8 @@ app.include_router(ai_assistant_router, prefix=settings.API_V1_STR)
 @app.get("/")
 def root():
     return {
-        "app": "Life Share",
-        "tagline": "Connecting People. Mobilising Blood. Saving Lives.",
+        "app": "Rakt Setu",
+        "tagline": "Connecting Lives, One Drop at a Time",
         "status": "online",
         "version": settings.VERSION,
         "docs_url": "/docs"
@@ -88,7 +88,15 @@ def root():
 
 @app.get("/health")
 def health_check():
-    return {"status": "healthy"}
+    db_status = "disconnected"
+    try:
+        db = SessionLocal()
+        db.execute(Base.metadata.tables["profiles"].select().limit(1))
+        db_status = "connected"
+        db.close()
+    except Exception:
+        db_status = "error"
+    return {"status": "ok", "database": db_status}
 
 @app.get("/health/ollama")
 async def health_ollama():

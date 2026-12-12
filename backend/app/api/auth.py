@@ -182,8 +182,16 @@ def update_user_role(
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     
+    valid_roles = {"admin", "organizer", "donor", "volunteer"}
+    normalized_role = role.strip().lower()
+    if normalized_role not in valid_roles:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid role '{role}'. Must be one of: {', '.join(sorted(valid_roles))}."
+        )
+
     before_role = user.role
-    user.role = role
+    user.role = normalized_role
     db.commit()
     db.refresh(user)
 
@@ -195,7 +203,7 @@ def update_user_role(
         actor_id=current_admin.id,
         actor_role=current_admin.role,
         before_state={"role": before_role},
-        after_state={"role": role}
+        after_state={"role": normalized_role}
     )
 
     return user

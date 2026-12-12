@@ -3,9 +3,21 @@ import { Campaign } from '../types';
 import { campaignService } from '../services/api';
 import { CampaignCard } from '../components/campaigns/CampaignCard';
 import { RegistrationModal } from '../components/campaigns/RegistrationModal';
-import { 
-  Heart, Sparkles, ArrowRight, CheckCircle2, Users, Calendar, 
-  ShieldCheck, QrCode, Zap, Bell, Activity, ChevronRight, ChevronLeft, TrendingUp, Droplet, Smartphone, Clock
+import {
+  Heart,
+  ArrowRight,
+  CheckCircle2,
+  Users,
+  Calendar,
+  ShieldCheck,
+  QrCode,
+  Zap,
+  Bell,
+  ChevronRight,
+  ChevronLeft,
+  TrendingUp,
+  Droplet,
+  Smartphone,
 } from 'lucide-react';
 
 const heroImages = [
@@ -14,6 +26,20 @@ const heroImages = [
   '/images/WhatsApp Image 2026-09-16 at 8.13.17 AM.jpeg',
 ];
 
+// Standard factual ABO/Rh red blood cell compatibility reference
+const bloodCompatibility: Record<string, { donateTo: string[]; receiveFrom: string[]; note: string }> = {
+  'O-': { donateTo: ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'], receiveFrom: ['O-'], note: 'Universal Red Cell Donor' },
+  'O+': { donateTo: ['O+', 'A+', 'B+', 'AB+'], receiveFrom: ['O-', 'O+'], note: 'Most common blood group' },
+  'A-': { donateTo: ['A-', 'A+', 'AB-', 'AB+'], receiveFrom: ['O-', 'A-'], note: 'Compatible with A & AB recipients' },
+  'A+': { donateTo: ['A+', 'AB+'], receiveFrom: ['O-', 'O+', 'A-', 'A+'], note: 'High demand in hospital care' },
+  'B-': { donateTo: ['B-', 'B+', 'AB-', 'AB+'], receiveFrom: ['O-', 'B-'], note: 'Rare & vital for B/AB patients' },
+  'B+': { donateTo: ['B+', 'AB+'], receiveFrom: ['O-', 'O+', 'B-', 'B+'], note: 'Common across South Asia' },
+  'AB-': { donateTo: ['AB-', 'AB+'], receiveFrom: ['O-', 'A-', 'B-', 'AB-'], note: 'Rarest ABO/Rh blood group' },
+  'AB+': { donateTo: ['AB+'], receiveFrom: ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'], note: 'Universal Red Cell Recipient' },
+};
+
+const bloodGroups = Object.keys(bloodCompatibility);
+
 interface LandingPageProps {
   setCurrentTab: (tab: string) => void;
   setSelectedCampaign: (c: Campaign) => void;
@@ -21,13 +47,15 @@ interface LandingPageProps {
 
 export const LandingPage: React.FC<LandingPageProps> = ({ setCurrentTab, setSelectedCampaign }) => {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [loadingCampaigns, setLoadingCampaigns] = useState(true);
   const [selectedRegCamp, setSelectedRegCamp] = useState<Campaign | null>(null);
   const [currentImageIdx, setCurrentImageIdx] = useState(0);
+  const [selectedBloodGroup, setSelectedBloodGroup] = useState<string>('O-');
 
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentImageIdx((prev) => (prev + 1) % heroImages.length);
-    }, 4000);
+    }, 4500);
     return () => clearInterval(interval);
   }, []);
 
@@ -35,108 +63,98 @@ export const LandingPage: React.FC<LandingPageProps> = ({ setCurrentTab, setSele
   const prevImage = () => setCurrentImageIdx((prev) => (prev - 1 + heroImages.length) % heroImages.length);
 
   useEffect(() => {
-    campaignService.getPublicCampaigns()
-      .then(data => setCampaigns(data))
-      .catch(err => console.error(err));
+    setLoadingCampaigns(true);
+    campaignService
+      .getPublicCampaigns()
+      .then((data) => setCampaigns(data))
+      .catch((err) => console.error('Failed to fetch campaigns:', err))
+      .finally(() => setLoadingCampaigns(false));
   }, []);
 
   const totalCampaigns = campaigns.length;
-  const totalSlots = campaigns.reduce((acc, c) => acc + c.target_count, 0);
+  const totalTargetCapacity = campaigns.reduce((acc, c) => acc + (c.target_count || 0), 0);
+  const totalRegistered = campaigns.reduce((acc, c) => acc + (c.registered_count || 0), 0);
+  const totalAttended = campaigns.reduce((acc, c) => acc + (c.attended_count || 0), 0);
+  const activeCompat = bloodCompatibility[selectedBloodGroup];
 
   return (
-    <div className="space-y-24 pb-24 bg-background">
-      {/* 1. CINEMATIC HERO SECTION */}
-      <section className="relative min-h-[90vh] flex flex-col justify-center overflow-hidden bg-white">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-brand-50 via-white to-white opacity-70"></div>
-        
-        {/* Blood Drop Animation Container */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-0">
-          <div className="relative w-full h-[400px] flex justify-center">
-            {/* The Droplet */}
-            <div className="absolute top-0 animate-drop-fall z-10 text-brand-600">
-              <svg width="40" height="56" viewBox="0 0 40 56" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                <path d="M20 0C20 0 0 25.5 0 36C0 47.0457 8.95431 56 20 56C31.0457 56 40 47.0457 40 36C40 25.5 20 0 20 0Z" />
-              </svg>
-            </div>
-            
-            {/* The Ripple Surface */}
-            <div className="absolute bottom-[100px] w-full flex justify-center items-center">
-              <div className="relative w-64 h-16">
-                <div className="absolute inset-0 border-brand-500 rounded-[100%] animate-ripple-expand mx-auto"></div>
-                <div className="absolute inset-0 border-brand-400 rounded-[100%] animate-ripple-expand mx-auto" style={{ animationDelay: '0.4s' }}></div>
-                <div className="absolute inset-0 border-brand-300 rounded-[100%] animate-ripple-expand mx-auto" style={{ animationDelay: '0.8s' }}></div>
-                {/* Surface Reflection */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-12 bg-white/20 backdrop-blur-[1px] rounded-[100%] shadow-[0_0_20px_rgba(215,25,32,0.1)]"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full flex flex-col lg:flex-row items-center justify-between gap-12 mt-16">
-          <div className="lg:w-1/2 space-y-8 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-50 text-brand-600 text-sm font-semibold tracking-wide border border-brand-100 shadow-sm animate-fade-in">
-              <Droplet className="w-4 h-4" />
-              <span>EVERY DROP COUNTS</span>
+    <div className="space-y-24 pb-24 bg-slate-50">
+      {/* 1. HERO SECTION */}
+      <section className="relative pt-24 pb-28 lg:pt-28 lg:pb-32 overflow-hidden bg-gradient-to-b from-white via-rose-50/40 to-slate-50 border-b border-slate-100">
+        <div className="absolute -top-32 right-0 w-[520px] h-[520px] rounded-full bg-rose-100/50 blur-3xl pointer-events-none" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col lg:flex-row items-center justify-between gap-12">
+          <div className="lg:w-3/5 space-y-7 text-center lg:text-left">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-50 text-brand-700 text-xs font-bold tracking-wider uppercase border border-brand-200/70 shadow-sm">
+              <Droplet className="w-3.5 h-3.5 fill-brand-600" />
+              <span>Rakt Setu · Connecting Lives, One Drop at a Time</span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-7xl font-extrabold text-navy-900 tracking-tight leading-[1.1] animate-slide-up" style={{ animationDelay: '0.2s' }}>
-              Be the reason <br/> someone <span className="text-brand-600">lives.</span>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.08]">
+              Be the bridge between <span className="text-brand-600">intention</span> and a life saved.
             </h1>
 
-            <p className="text-lg text-slate-600 max-w-xl mx-auto lg:mx-0 leading-relaxed animate-slide-up" style={{ animationDelay: '0.3s' }}>
-              Life Share connects donors, organizers, and volunteers to make blood donation simple, reliable, and profoundly impactful.
+            <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+              Rakt Setu brings together donors, organizers, volunteers, and administrators on one consent-first platform—combining ML turnout prediction, automated Telegram reminders, dynamic waitlist rebalancing, and single-use QR check-ins.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4 animate-slide-up" style={{ animationDelay: '0.4s' }}>
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
               <button
                 onClick={() => setCurrentTab('campaigns')}
-                className="w-full sm:w-auto px-8 py-4 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-[0_8px_20px_-6px_rgba(215,25,32,0.5)] transition-all hover:-translate-y-1 hover:shadow-[0_12px_25px_-6px_rgba(215,25,32,0.6)] flex items-center justify-center gap-2"
+                className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-lg shadow-brand-600/25 transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2 text-sm"
               >
-                <span>Find a Campaign</span>
-                <ArrowRight className="w-5 h-5" />
+                <span>Find a Blood Drive</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
               <button
-                onClick={() => setCurrentTab('how-it-works')}
-                className="w-full sm:w-auto px-8 py-4 rounded-full bg-white text-navy-900 border border-slate-200 font-bold hover:bg-slate-50 transition-all hover:-translate-y-1"
+                onClick={() => setCurrentTab('register')}
+                className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-white text-slate-900 border border-slate-300 font-bold hover:bg-rose-50 hover:border-brand-300 transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2 text-sm"
               >
-                Learn More
+                <Heart className="w-4 h-4 text-brand-600" />
+                <span>Become a Donor</span>
               </button>
             </div>
           </div>
 
-          {/* Hero Autoplay Slideshow */}
-          <div className="lg:w-1/3 w-full animate-fade-in" style={{ animationDelay: '0.6s' }}>
-            <div className="relative w-full aspect-[3/4] sm:aspect-square lg:aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl border border-white/40 bg-slate-900 group">
+          {/* Hero Slideshow */}
+          <div className="lg:w-2/5 w-full max-w-md lg:max-w-none">
+            <div className="relative w-full aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl shadow-slate-900/15 border-4 border-white bg-slate-900 group">
               {heroImages.map((src, idx) => (
                 <img
                   key={src}
                   src={src}
-                  alt={`Blood Donation Drive ${idx + 1}`}
-                  className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-700 ease-in-out ${
+                  alt={`Rakt Setu Blood Donation Drive ${idx + 1}`}
+                  className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out ${
                     idx === currentImageIdx ? 'opacity-100 z-10' : 'opacity-0 z-0'
                   }`}
                 />
               ))}
-              
-              {/* Controls */}
-              <div className="absolute inset-0 z-20 flex items-center justify-between p-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                <button onClick={prevImage} className="w-10 h-10 rounded-full bg-white/80 hover:bg-white text-navy-900 flex items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.3)] backdrop-blur-sm transition-all focus:outline-none">
-                  <ChevronLeft className="w-6 h-6" />
+              <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-slate-950/75 to-transparent z-10 pointer-events-none" />
+
+              <div className="absolute inset-0 z-20 flex items-center justify-between px-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                <button
+                  onClick={prevImage}
+                  aria-label="Previous image"
+                  className="w-9 h-9 rounded-full bg-white/85 hover:bg-white text-slate-900 flex items-center justify-center shadow-md backdrop-blur-sm"
+                >
+                  <ChevronLeft className="w-5 h-5" />
                 </button>
-                <button onClick={nextImage} className="w-10 h-10 rounded-full bg-white/80 hover:bg-white text-navy-900 flex items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.3)] backdrop-blur-sm transition-all focus:outline-none">
-                  <ChevronRight className="w-6 h-6" />
+                <button
+                  onClick={nextImage}
+                  aria-label="Next image"
+                  className="w-9 h-9 rounded-full bg-white/85 hover:bg-white text-slate-900 flex items-center justify-center shadow-md backdrop-blur-sm"
+                >
+                  <ChevronRight className="w-5 h-5" />
                 </button>
               </div>
 
-              {/* Indicators */}
-              <div className="absolute bottom-6 left-0 right-0 z-20 flex justify-center gap-2">
+              <div className="absolute bottom-5 left-0 right-0 z-20 flex justify-center gap-2">
                 {heroImages.map((_, idx) => (
                   <button
                     key={idx}
                     onClick={() => setCurrentImageIdx(idx)}
                     aria-label={`Go to slide ${idx + 1}`}
-                    className={`w-2.5 h-2.5 rounded-full transition-all shadow-[0_2px_4px_rgba(0,0,0,0.4)] focus:outline-none ${
-                      idx === currentImageIdx ? 'bg-brand-500 scale-125' : 'bg-white/70 hover:bg-white'
+                    className={`h-2 rounded-full transition-all ${
+                      idx === currentImageIdx ? 'w-7 bg-white' : 'w-2 bg-white/50 hover:bg-white/80'
                     }`}
                   />
                 ))}
@@ -146,63 +164,67 @@ export const LandingPage: React.FC<LandingPageProps> = ({ setCurrentTab, setSele
         </div>
       </section>
 
-      {/* 2. LIVE STATISTICS CARD */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-20 relative z-20">
-        <div className="bg-white rounded-3xl shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] border border-slate-100 p-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 divide-x divide-slate-100">
-            <div className="text-center px-4">
-              {totalCampaigns > 0 ? (
-                <>
-                  <p className="text-4xl font-extrabold text-navy-900 mb-2">{totalCampaigns}</p>
-                  <p className="text-sm font-medium text-slate-500 uppercase tracking-wider">Active Campaigns</p>
-                </>
-              ) : (
-                <p className="text-sm text-slate-400 my-4">No campaign data yet</p>
-              )}
+      {/* 2. LIVE BACKEND STATISTICS */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 relative z-20">
+        <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-200/70 p-6 sm:p-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+            <div className="p-2">
+              <p className="text-3xl sm:text-4xl font-extrabold text-slate-900">
+                {loadingCampaigns ? '—' : totalCampaigns}
+              </p>
+              <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mt-1.5">Verified Campaigns</p>
             </div>
-            <div className="text-center px-4">
-              {totalSlots > 0 ? (
-                <>
-                  <p className="text-4xl font-extrabold text-brand-600 mb-2">{totalSlots}</p>
-                  <p className="text-sm font-medium text-slate-500 uppercase tracking-wider">Available Slots</p>
-                </>
-              ) : (
-                <p className="text-sm text-slate-400 my-4">No data available yet</p>
-              )}
+            <div className="p-2">
+              <p className="text-3xl sm:text-4xl font-extrabold text-brand-600">
+                {loadingCampaigns ? '—' : totalTargetCapacity}
+              </p>
+              <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mt-1.5">Target Capacity</p>
             </div>
-            <div className="text-center px-4">
-              <p className="text-4xl font-extrabold text-navy-900 mb-2">100%</p>
-              <p className="text-sm font-medium text-slate-500 uppercase tracking-wider">Commitment</p>
+            <div className="p-2">
+              <p className="text-3xl sm:text-4xl font-extrabold text-slate-900">
+                {loadingCampaigns ? '—' : totalRegistered}
+              </p>
+              <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mt-1.5">Active Registrations</p>
             </div>
-            <div className="text-center px-4">
-              <p className="text-4xl font-extrabold text-success mb-2">Live</p>
-              <p className="text-sm font-medium text-slate-500 uppercase tracking-wider">Waitlist System</p>
+            <div className="p-2">
+              <p className="text-3xl sm:text-4xl font-extrabold text-emerald-600">
+                {loadingCampaigns ? '—' : totalAttended}
+              </p>
+              <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mt-1.5">Verified Check-ins</p>
             </div>
           </div>
+          <p className="text-center text-[11px] text-slate-400 mt-4 pt-3 border-t border-slate-100">
+            Live metrics fetched directly from the Rakt Setu backend database.
+          </p>
         </div>
       </section>
 
-      {/* 3. CAMPAIGN DISCOVERY */}
+      {/* 3. ACTIVE CAMPAIGN DISCOVERY */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row items-end justify-between mb-12">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-navy-900">Find a Campaign Near You</h2>
-            <p className="text-slate-500 mt-3 text-lg">Join a drive and make a direct impact in your community.</p>
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-600">Live Drives</span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">Find a Campaign Near You</h2>
+            <p className="text-slate-500 mt-2">Choose a verified drive and reserve a 30-minute time slot.</p>
           </div>
-          <button 
+          <button
             onClick={() => setCurrentTab('campaigns')}
-            className="text-brand-600 font-bold flex items-center gap-2 hover:text-brand-700 transition-colors mt-4 sm:mt-0"
+            className="text-brand-600 font-bold text-sm flex items-center gap-1.5 hover:text-brand-700 transition-colors"
           >
             View All Campaigns <ArrowRight className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {campaigns.length === 0 ? (
-            <div className="col-span-full p-12 text-center bg-white rounded-3xl border border-slate-100 shadow-sm text-slate-500">
-              <Droplet className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-              <p className="text-lg font-medium">No campaigns are currently available.</p>
-              <p className="text-sm">Check back later or register as an organizer.</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+          {loadingCampaigns ? (
+            [1, 2, 3].map((n) => (
+              <div key={n} className="h-72 rounded-2xl bg-white border border-slate-200 animate-pulse" />
+            ))
+          ) : campaigns.length === 0 ? (
+            <div className="col-span-full p-12 text-center bg-white rounded-3xl border border-slate-200 shadow-sm text-slate-500">
+              <Droplet className="w-12 h-12 text-rose-200 mx-auto mb-3" />
+              <p className="text-lg font-bold text-slate-800">No live campaigns right now</p>
+              <p className="text-sm mt-1">Check back soon or sign up as an organizer to launch a verified drive.</p>
             </div>
           ) : (
             campaigns.slice(0, 3).map((camp) => (
@@ -220,103 +242,178 @@ export const LandingPage: React.FC<LandingPageProps> = ({ setCurrentTab, setSele
         </div>
       </section>
 
-      {/* 4. HOW LIFE SHARE WORKS */}
-      <section className="bg-slate-50 py-24 border-y border-slate-100">
+      {/* 4. HOW RAKT SETU WORKS */}
+      <section className="bg-white py-20 border-y border-slate-200/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-navy-900">How Life Share Works</h2>
-            <p className="text-slate-500 mt-4 text-lg">A seamless journey from intention to impact.</p>
+          <div className="text-center mb-14">
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-600">Simple & Transparent</span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">How Rakt Setu Works</h2>
+            <p className="text-slate-500 mt-3 text-base max-w-xl mx-auto">
+              A seamless four-step journey that turns donor intention into verified attendance.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 relative">
-            {/* Connecting Line */}
-            <div className="hidden md:block absolute top-1/2 left-0 w-full h-0.5 bg-gradient-to-r from-brand-100 via-brand-300 to-brand-100 -translate-y-1/2 z-0"></div>
-
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 relative">
             {[
-              { num: '01', title: 'Discover', desc: 'Find local blood drives easily.', icon: Heart },
-              { num: '02', title: 'Register', desc: 'Book a convenient time slot.', icon: Calendar },
-              { num: '03', title: 'Stay Connected', desc: 'Get smart Telegram reminders.', icon: Bell },
-              { num: '04', title: 'Show Up', desc: 'Scan your QR and save lives.', icon: QrCode },
-            ].map((step, idx) => (
-              <div key={idx} className="relative z-10 flex flex-col items-center text-center">
-                <div className="w-20 h-20 rounded-full bg-white shadow-xl flex items-center justify-center border border-slate-50 mb-6 group hover:-translate-y-2 transition-transform duration-300 cursor-pointer">
-                  <step.icon className="w-8 h-8 text-brand-600 group-hover:scale-110 transition-transform duration-300" />
+              { num: '01', title: 'Discover', desc: 'Browse admin-verified blood donation drives near you.', icon: Heart },
+              { num: '02', title: 'Reserve Slot', desc: 'Book a convenient 30-minute window with explicit consent.', icon: Calendar },
+              { num: '03', title: 'Stay Connected', desc: 'Receive timely Telegram reminders & waitlist promotions.', icon: Bell },
+              { num: '04', title: 'QR Check-in', desc: 'Show your single-use QR pass for instant verified entry.', icon: QrCode },
+            ].map((step) => (
+              <div
+                key={step.num}
+                className="relative bg-slate-50 rounded-2xl p-6 border border-slate-200/80 hover:border-brand-200 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+              >
+                <div className="flex items-center justify-between mb-5">
+                  <div className="w-12 h-12 rounded-xl bg-brand-50 border border-brand-100 flex items-center justify-center">
+                    <step.icon className="w-6 h-6 text-brand-600" />
+                  </div>
+                  <span className="text-2xl font-black text-slate-200">{step.num}</span>
                 </div>
-                <div className="text-brand-600 font-bold text-sm mb-2">{step.num}</div>
-                <h3 className="text-xl font-bold text-navy-900 mb-2">{step.title}</h3>
-                <p className="text-slate-500 text-sm">{step.desc}</p>
+                <h3 className="text-lg font-bold text-slate-900 mb-1.5">{step.title}</h3>
+                <p className="text-slate-600 text-sm leading-relaxed">{step.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 5. INTELLIGENCE & WAITLIST */}
+      {/* 5. INTERACTIVE BLOOD GROUP COMPATIBILITY */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-navy-900 text-white rounded-[2.5rem] overflow-hidden shadow-2xl">
-          <div className="grid grid-cols-1 lg:grid-cols-2">
-            <div className="p-12 lg:p-16 flex flex-col justify-center">
-              <span className="text-brand-400 font-bold tracking-wider uppercase text-sm mb-4 block">Smart Mobilisation</span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold mb-6 leading-tight">
-                From Intention to Attendance.
-              </h2>
-              <p className="text-slate-300 text-lg leading-relaxed mb-8">
-                Life Share uses attendance prediction, smart reminders, and dynamic waitlist optimization to help organizers turn donor registrations into real attendance.
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-8 sm:p-10">
+          <div className="text-center max-w-2xl mx-auto mb-8">
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-600">Educational Reference</span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+              Blood Group Compatibility Guide
+            </h2>
+            <p className="text-sm text-slate-500 mt-2">
+              Select a blood group to view standard red blood cell compatibility. Final medical eligibility is always determined by certified clinicians at the drive.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap justify-center gap-2.5 mb-8">
+            {bloodGroups.map((bg) => (
+              <button
+                key={bg}
+                onClick={() => setSelectedBloodGroup(bg)}
+                className={`w-14 h-12 rounded-xl font-extrabold text-sm transition-all border ${
+                  selectedBloodGroup === bg
+                    ? 'bg-brand-600 text-white border-brand-600 shadow-md shadow-brand-600/25 scale-105'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-300 hover:bg-rose-50'
+                }`}
+              >
+                {bg}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="p-5 rounded-2xl bg-brand-50/70 border border-brand-100 text-center flex flex-col justify-center">
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-700">Selected Group</p>
+              <p className="text-5xl font-black text-brand-600 my-2">{selectedBloodGroup}</p>
+              <p className="text-xs font-medium text-brand-800">{activeCompat.note}</p>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-emerald-50/60 border border-emerald-200/70">
+              <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-3">
+                Can Donate To
               </p>
-              
-              <div className="space-y-6">
+              <div className="flex flex-wrap gap-2">
+                {activeCompat.donateTo.map((g) => (
+                  <span key={g} className="px-3 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-800 font-bold text-xs shadow-sm">
+                    {g}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-sky-50/60 border border-sky-200/70">
+              <p className="text-xs font-bold uppercase tracking-wider text-sky-700 mb-3">
+                Can Receive From
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {activeCompat.receiveFrom.map((g) => (
+                  <span key={g} className="px-3 py-1 rounded-lg bg-white border border-sky-200 text-sky-800 font-bold text-xs shadow-sm">
+                    {g}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. INTELLIGENCE & DYNAMIC QUEUE */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-slate-900 text-white rounded-3xl overflow-hidden shadow-2xl">
+          <div className="grid grid-cols-1 lg:grid-cols-2">
+            <div className="p-9 sm:p-12 lg:p-14 flex flex-col justify-center">
+              <span className="text-rose-400 font-bold tracking-wider uppercase text-xs mb-3 block">
+                Smart Mobilisation Layer
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-extrabold mb-5 leading-tight">
+                From Intention to Verified Attendance.
+              </h2>
+              <p className="text-slate-300 text-base leading-relaxed mb-8">
+                Rakt Setu pairs machine-learning turnout scoring with autonomous queue rebalancing so empty slots from cancellations are automatically filled by waitlisted donors.
+              </p>
+
+              <div className="space-y-5">
                 <div className="flex items-start gap-4">
-                  <div className="p-3 bg-white/10 rounded-xl">
-                    <TrendingUp className="w-6 h-6 text-brand-400" />
+                  <div className="p-2.5 bg-white/10 rounded-xl flex-shrink-0">
+                    <TrendingUp className="w-5 h-5 text-rose-400" />
                   </div>
                   <div>
-                    <h4 className="text-lg font-bold">Attendance Prediction</h4>
-                    <p className="text-slate-400 text-sm mt-1">Machine learning evaluates historical data to project accurate turnout probabilities.</p>
+                    <h4 className="text-base font-bold">ML Attendance Prediction</h4>
+                    <p className="text-slate-400 text-sm mt-0.5">
+                      Scikit-Learn evaluates booking signals to forecast realistic slot turnout for organizers.
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-start gap-4">
-                  <div className="p-3 bg-white/10 rounded-xl">
-                    <Zap className="w-6 h-6 text-brand-400" />
+                  <div className="p-2.5 bg-white/10 rounded-xl flex-shrink-0">
+                    <Zap className="w-5 h-5 text-rose-400" />
                   </div>
                   <div>
-                    <h4 className="text-lg font-bold">Dynamic Waitlist</h4>
-                    <p className="text-slate-400 text-sm mt-1">Cancellations instantly promote the best eligible donor from the queue automatically.</p>
+                    <h4 className="text-base font-bold">Dynamic Queue Engine</h4>
+                    <p className="text-slate-400 text-sm mt-0.5">
+                      Cancellations immediately promote the highest-scored waitlisted donor and send an alert.
+                    </p>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="bg-navy-800 p-8 lg:p-16 border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col justify-center">
-              <div className="bg-navy-950 rounded-2xl p-6 border border-white/5 shadow-inner">
-                <p className="text-sm font-bold text-slate-400 mb-6 uppercase tracking-wider">Dynamic Queue Visualization</p>
-                
-                <div className="space-y-4 relative before:absolute before:left-[15px] before:top-4 before:bottom-4 before:w-0.5 before:bg-white/10">
-                  <div className="flex items-center gap-4 relative z-10">
-                    <div className="w-8 h-8 rounded-full bg-error/20 flex items-center justify-center shrink-0">
-                      <div className="w-2.5 h-2.5 rounded-full bg-error"></div>
+            <div className="bg-slate-800/70 p-8 sm:p-12 border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col justify-center">
+              <div className="bg-slate-950/90 rounded-2xl p-6 border border-white/10">
+                <p className="text-xs font-bold text-slate-400 mb-5 uppercase tracking-wider">
+                  Dynamic Queue Workflow
+                </p>
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-8 h-8 rounded-full bg-rose-500/20 flex items-center justify-center shrink-0">
+                      <div className="w-2.5 h-2.5 rounded-full bg-rose-500" />
                     </div>
-                    <div className="bg-white/5 p-3 rounded-xl flex-1 opacity-50">
-                      <p className="text-xs text-slate-400">Confirmed Slot</p>
+                    <div className="bg-white/5 p-3 rounded-xl flex-1">
+                      <p className="text-[11px] text-slate-400">Confirmed Slot</p>
                       <p className="text-sm font-bold line-through text-slate-300">Cancellation Detected</p>
                     </div>
                   </div>
-
-                  <div className="flex items-center gap-4 relative z-10">
-                    <div className="w-8 h-8 rounded-full bg-warning/20 flex items-center justify-center shrink-0">
-                      <Zap className="w-4 h-4 text-warning" />
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-8 h-8 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0">
+                      <Zap className="w-4 h-4 text-amber-400" />
                     </div>
-                    <div className="bg-warning/10 p-3 rounded-xl flex-1 border border-warning/20">
-                      <p className="text-xs text-warning">AI Ranking Triggered</p>
-                      <p className="text-sm font-bold text-white">Evaluating Waitlist...</p>
+                    <div className="bg-amber-500/10 p-3 rounded-xl flex-1 border border-amber-500/20">
+                      <p className="text-[11px] text-amber-300">ML Ranking Triggered</p>
+                      <p className="text-sm font-bold text-white">Scoring Waitlisted Candidates</p>
                     </div>
                   </div>
-
-                  <div className="flex items-center gap-4 relative z-10">
-                    <div className="w-8 h-8 rounded-full bg-success/20 flex items-center justify-center shrink-0">
-                      <div className="w-2.5 h-2.5 rounded-full bg-success"></div>
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                     </div>
-                    <div className="bg-white/10 p-3 rounded-xl flex-1 border border-white/10 transform transition-all translate-x-2">
-                      <p className="text-xs text-success">Best Eligible Donor</p>
+                    <div className="bg-emerald-500/10 p-3 rounded-xl flex-1 border border-emerald-500/25">
+                      <p className="text-[11px] text-emerald-300">Top Candidate</p>
                       <p className="text-sm font-bold text-white">PROMOTED & NOTIFIED</p>
                     </div>
                   </div>
@@ -327,84 +424,115 @@ export const LandingPage: React.FC<LandingPageProps> = ({ setCurrentTab, setSele
         </div>
       </section>
 
-      {/* 6. TELEGRAM & QR EXPERIENCE */}
+      {/* 7. ROLE ECOSYSTEM */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto mb-10">
+          <span className="text-xs font-bold uppercase tracking-wider text-brand-600">Role-Based Platform</span>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+            Built for Every Stakeholder in a Drive
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {[
+            { icon: Heart, role: 'Donor', desc: 'Discover drives, book time slots, manage 2-tier consent, and access your digital QR pass.' },
+            { icon: Users, role: 'Organizer', desc: 'Launch campaigns, view live turnout analytics, track slot occupancy, and query the AI assistant.' },
+            { icon: QrCode, role: 'Volunteer', desc: 'Scan single-use donor QR passes with instant anti-duplicate check-in verification.' },
+            { icon: ShieldCheck, role: 'Admin', desc: 'Approve or reject pending campaigns, manage user roles, and inspect immutable audit logs.' },
+          ].map(({ icon: Icon, role, desc }) => (
+            <div key={role} className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+              <div className="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4">
+                <Icon className="w-5 h-5" />
+              </div>
+              <h3 className="text-lg font-bold text-slate-900 mb-1.5">{role}</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">{desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 8. TELEGRAM & QR EXPERIENCE */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* Telegram Card */}
-          <div className="bg-white rounded-[2.5rem] p-10 border border-slate-100 shadow-lg text-center flex flex-col items-center justify-center">
-            <div className="w-16 h-16 bg-blue-50 text-blue-500 rounded-2xl flex items-center justify-center mb-6">
-              <Smartphone className="w-8 h-8" />
+          <div className="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-sm text-center flex flex-col items-center justify-center">
+            <div className="w-14 h-14 bg-sky-50 text-sky-600 rounded-2xl flex items-center justify-center mb-5">
+              <Smartphone className="w-7 h-7" />
             </div>
-            <h3 className="text-2xl font-bold text-navy-900 mb-3">Seamless Notifications</h3>
-            <p className="text-slate-500 mb-8 max-w-sm">Receive smart reminders and instant waitlist promotions directly on Telegram.</p>
-            
-            <div className="bg-slate-50 rounded-2xl p-4 w-full max-w-xs text-left border border-slate-200 shadow-sm relative overflow-hidden group">
-              <div className="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
-              <p className="text-xs font-bold text-blue-600 mb-1">Life Share</p>
-              <p className="text-sm text-slate-800 font-medium mb-3">Your donation campaign is tomorrow.</p>
-              <div className="text-xs text-slate-500 space-y-1 mb-4">
-                <p>🩸 Campaign: Community Drive</p>
-                <p>📍 Venue: GCOEN Campus</p>
-                <p>🕐 Time: 10:30 AM</p>
+            <h3 className="text-2xl font-bold text-slate-900 mb-2">Smart Telegram Alerts</h3>
+            <p className="text-sm text-slate-500 mb-7 max-w-sm">
+              Consent-gated reminders and instant waitlist promotion updates directly on Telegram.
+            </p>
+
+            <div className="bg-slate-50 rounded-2xl p-4 w-full max-w-xs text-left border border-slate-200 relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-1 h-full bg-sky-500" />
+              <p className="text-xs font-bold text-sky-600 mb-1">Rakt Setu Bot</p>
+              <p className="text-sm text-slate-800 font-medium mb-2.5">Reminder: Your donation drive is tomorrow.</p>
+              <div className="text-xs text-slate-500 space-y-1 mb-3.5">
+                <p>Slot confirmation &amp; QR pass ready in your dashboard.</p>
               </div>
               <div className="flex gap-2">
-                <div className="flex-1 py-1.5 bg-blue-100 text-blue-700 text-xs text-center font-bold rounded-lg cursor-pointer">Confirm</div>
-                <div className="flex-1 py-1.5 bg-slate-200 text-slate-700 text-xs text-center font-bold rounded-lg cursor-pointer">Cancel</div>
+                <div className="flex-1 py-1.5 bg-sky-100 text-sky-700 text-xs text-center font-bold rounded-lg">Confirm</div>
+                <div className="flex-1 py-1.5 bg-slate-200 text-slate-700 text-xs text-center font-bold rounded-lg">Cancel</div>
               </div>
             </div>
           </div>
 
-          {/* QR Card */}
-          <div className="bg-white rounded-[2.5rem] p-10 border border-slate-100 shadow-lg text-center flex flex-col items-center justify-center">
-            <div className="w-16 h-16 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center mb-6">
-              <QrCode className="w-8 h-8" />
+          <div className="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-sm text-center flex flex-col items-center justify-center">
+            <div className="w-14 h-14 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center mb-5">
+              <QrCode className="w-7 h-7" />
             </div>
-            <h3 className="text-2xl font-bold text-navy-900 mb-3">Fast Check-in</h3>
-            <p className="text-slate-500 mb-8 max-w-sm">Show your unique QR code at the venue for instant, verified attendance tracking.</p>
-            
-            <div className="bg-slate-50 rounded-2xl p-6 w-full max-w-xs text-center border border-slate-200 shadow-sm">
-              <div className="w-32 h-32 mx-auto bg-white p-2 rounded-xl border border-slate-200 shadow-sm mb-4">
+            <h3 className="text-2xl font-bold text-slate-900 mb-2">Fast QR Check-in</h3>
+            <p className="text-sm text-slate-500 mb-7 max-w-sm">
+              Show your cryptographic single-use QR pass at the venue for instant verified attendance.
+            </p>
+
+            <div className="bg-slate-50 rounded-2xl p-6 w-full max-w-xs text-center border border-slate-200">
+              <div className="w-28 h-28 mx-auto bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm mb-3">
                 <QrCode className="w-full h-full text-slate-800" />
               </div>
-              <p className="text-sm font-bold text-navy-900">Scan to Check In</p>
-              <div className="inline-flex items-center gap-1 mt-2 text-success text-xs font-bold px-2 py-1 bg-success/10 rounded-full">
-                <CheckCircle2 className="w-3 h-3" />
-                Verified Pass
+              <p className="text-sm font-bold text-slate-900">Scan to Check In</p>
+              <div className="inline-flex items-center gap-1 mt-2 text-emerald-700 text-xs font-bold px-2.5 py-1 bg-emerald-50 border border-emerald-200 rounded-full">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                Single-Use Verified Pass
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 7. IMPACT & CTA */}
+      {/* 9. FINAL CTA */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative bg-brand-600 text-white rounded-[3rem] overflow-hidden px-6 py-20 text-center">
-          <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white via-brand-600 to-brand-600 pointer-events-none"></div>
-          
+        <div className="relative bg-gradient-to-br from-brand-700 via-brand-600 to-rose-600 text-white rounded-3xl overflow-hidden px-6 py-16 sm:py-20 text-center shadow-2xl shadow-brand-900/20">
           <div className="relative z-10 max-w-2xl mx-auto">
-            <Droplet className="w-12 h-12 text-white/50 mx-auto mb-6" />
-            <h2 className="text-4xl sm:text-5xl font-extrabold mb-6">
+            <Droplet className="w-11 h-11 text-white/70 mx-auto mb-5" />
+            <h2 className="text-3xl sm:text-5xl font-extrabold mb-5 tracking-tight">
               Your Drop Creates a Ripple.
             </h2>
-            <p className="text-brand-100 text-lg sm:text-xl leading-relaxed mb-10">
-              One registration can become one appointment. One appointment can become one donation. And one donation can help save lives.
+            <p className="text-rose-100 text-base sm:text-lg leading-relaxed mb-8">
+              One registration becomes one confirmed slot. One confirmed slot becomes a verified arrival. Join Rakt Setu today.
             </p>
-            <button
-              onClick={() => setCurrentTab('campaigns')}
-              className="px-10 py-5 rounded-full bg-white text-brand-600 font-extrabold text-lg hover:bg-brand-50 hover:scale-105 transition-all shadow-xl"
-            >
-              Become a Donor
-            </button>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <button
+                onClick={() => setCurrentTab('campaigns')}
+                className="px-8 py-3.5 rounded-xl bg-white text-brand-700 font-extrabold text-sm hover:bg-rose-50 transition-all shadow-xl"
+              >
+                Explore Live Campaigns
+              </button>
+              <button
+                onClick={() => setCurrentTab('register')}
+                className="px-8 py-3.5 rounded-xl bg-brand-800/60 border border-white/25 text-white font-bold text-sm hover:bg-brand-800 transition-all"
+              >
+                Create Account
+              </button>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Registration Modal Popup */}
       {selectedRegCamp && (
         <RegistrationModal
           campaign={selectedRegCamp}
           onClose={() => setSelectedRegCamp(null)}
-          onSuccess={(reg) => {
+          onSuccess={() => {
             setSelectedRegCamp(null);
             setCurrentTab('donor');
           }}

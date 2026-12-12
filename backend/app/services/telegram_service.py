@@ -258,8 +258,8 @@ class TelegramService:
 
                 # Construct Interactive Response Menu
                 welcome_text = (
-                    f"👋 <b>Welcome to Life Share, {user_first_name}!</b>\n"
-                    f"<i>“Connecting People. Mobilising Blood. Saving Lives.”</i>\n\n"
+                    f"👋 <b>Welcome to Rakt Setu, {user_first_name}!</b>\n"
+                    f"<i>“Connecting Lives, One Drop at a Time”</i>\n\n"
                     f"✅ <b>Telegram Connection Active!</b>\n"
                     f"Your Chat ID: <code>{chat_id}</code>\n\n"
                     f"You are now linked to receive real-time:\n"
@@ -269,7 +269,7 @@ class TelegramService:
                     f"<b>Available Commands:</b>\n"
                     f"• /status — View your active slot & turnout prediction\n"
                     f"• /drives — View verified upcoming blood donation drives\n"
-                    f"• /help — About Life Share turnout intelligence"
+                    f"• /help — About Rakt Setu turnout intelligence"
                 )
 
                 if text == "/status":
@@ -318,7 +318,7 @@ class TelegramService:
                             {"text": "✅ Confirm Attendance", "callback_data": f"confirm_{reg.id}"},
                             {"text": "❌ Cancel Slot", "callback_data": f"cancel_{reg.id}"}
                         ])
-                    kb.append([{"text": "🌐 Open Life Share Web App", "url": "http://127.0.0.1:5173/"}])
+                    kb.append([{"text": "🌐 Open Rakt Setu Web App", "url": "http://127.0.0.1:5173/"}])
                     await self.send_raw_message(chat_id, welcome_text, {"inline_keyboard": kb})
 
             # 2. Handle Inline Button Click (Callback Query)
@@ -404,7 +404,7 @@ class TelegramService:
             return
 
         self._is_polling = True
-        logger.info("Telegram Bot Polling Worker started for @life_share_bot")
+        logger.info(f"Telegram Bot Polling Worker started for @{settings.TELEGRAM_BOT_USERNAME}")
 
         # Delete any existing webhook so getUpdates works reliably
         try:

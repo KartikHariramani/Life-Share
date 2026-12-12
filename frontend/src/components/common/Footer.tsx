@@ -14,7 +14,7 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentTab }) => {
           {/* Brand Column */}
           <div className="md:col-span-1 space-y-4">
             <div className="cursor-pointer" onClick={() => setCurrentTab('landing')}>
-              <Logo size="md" className="brightness-125" />
+              <Logo size="md" variant="light" />
             </div>
             <p className="text-xs text-slate-400 leading-relaxed">
               Intelligent blood donation mobilisation and turnout platform. Turning donor intentions into verified actual arrivals through automated prediction and dynamic slot queueing.
@@ -36,7 +36,7 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentTab }) => {
               </li>
               <li>
                 <button onClick={() => setCurrentTab('how-it-works')} className="hover:text-brand-400 transition-colors">
-                  How Life Share Works
+                  How Rakt Setu Works
                 </button>
               </li>
               <li>
@@ -112,12 +112,12 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentTab }) => {
             IMPORTANT PRODUCT BOUNDARY & NON-MEDICAL NOTICE:
           </p>
           <p>
-            Life Share is an intelligent campaign mobilisation, turnout prediction, and administrative check-in platform. Life Share is <strong>not a medical system</strong> and does not provide clinical screening, donor health eligibility decisions, medical diagnosis, blood testing, or hospital blood banking. Medical eligibility and clinical phlebotomy remain strictly under certified healthcare medical personnel at the campaign venue.
+            Rakt Setu is an intelligent campaign mobilisation, turnout prediction, and administrative check-in platform. Rakt Setu is <strong>not a medical system</strong> and does not provide clinical screening, donor health eligibility decisions, medical diagnosis, blood testing, or hospital blood banking. Medical eligibility and clinical phlebotomy remain strictly under certified healthcare medical personnel at the campaign venue.
           </p>
         </div>
 
         <div className="mt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
-          <p>© 2026 Life Share. Connecting People. Mobilising Blood. Saving Lives.</p>
+          <p>© 2026 Rakt Setu. Connecting Lives, One Drop at a Time.</p>
           <p>Intelligent Blood Donation Mobilisation & Turnout Platform</p>
         </div>
       </div>

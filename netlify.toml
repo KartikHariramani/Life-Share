@@ -1,4 +1,4 @@
-# Life Share — Netlify Production Deployment Configuration
+# Rakt Setu — Netlify Production Deployment Configuration
 # Architecture: Netlify (frontend) → External API (backend on Render/Railway/etc.)
 
 [build]

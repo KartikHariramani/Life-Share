@@ -155,7 +155,7 @@ export const CampaignDetailPage: React.FC<CampaignDetailPageProps> = ({ campaign
           <p className="font-semibold text-slate-800">{campaign.organizer_name || 'Organizing Coordinator'}</p>
           <p className="flex items-center gap-1 text-slate-500">
             <Phone className="w-3.5 h-3.5 text-brand-600" />
-            <span>{campaign.organizer_contact || 'organizer@lifeshare.org'}</span>
+            <span>{campaign.organizer_contact || 'Contact organizer at venue'}</span>
           </p>
         </div>
 
@@ -165,7 +165,7 @@ export const CampaignDetailPage: React.FC<CampaignDetailPageProps> = ({ campaign
             <span>Health Platform Notice</span>
           </h3>
           <p className="text-slate-500 leading-relaxed">
-            Life Share coordinates donor arrivals and administrative check-ins. Certified phlebotomy and health screenings are conducted in person at the drive venue.
+            Rakt Setu coordinates donor arrivals and administrative check-ins. Certified phlebotomy and health screenings are conducted in person at the drive venue.
           </p>
         </div>
       </div>

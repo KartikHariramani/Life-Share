@@ -51,7 +51,7 @@ class OllamaService:
         Falls back to high-fidelity predefined templates if Ollama is unavailable.
         """
         system_instruction = (
-            "You are the Life Share AI Mobilisation Assistant for blood donation drives. "
+            "You are the Rakt Setu AI Mobilisation Assistant for blood donation drives. "
             "Your tone is warm, respectful, concise, and trustworthy. "
             "NEVER provide medical advice or clinical screening questions. "
             "Focus only on slot confirmation, venue logistics, and encouraging attendance."
@@ -83,11 +83,11 @@ class OllamaService:
             "registration_confirmation": (
                 f"Hi {donor_name}, your interest for the {campaign_name} is registered! "
                 f"Your selected slot is {slot_time} on {drive_date} at {venue}. "
-                f"Please confirm your attendance in Life Share."
+                f"Please confirm your attendance in Rakt Setu."
             ),
             "slot_confirmation": (
                 f"Hi {donor_name}, your slot for {campaign_name} is CONFIRMED for {slot_time} on {drive_date} at {venue}. "
-                f"Your digital check-in pass is ready in your Life Share dashboard. Every donor counts!"
+                f"Your digital check-in pass is ready in your Rakt Setu dashboard. Every drop counts!"
             ),
             "t_minus_3_reminder": (
                 f"Hello {donor_name}, reminder: {campaign_name} is in 3 days on {drive_date} ({slot_time}) at {venue}. "
@@ -95,7 +95,7 @@ class OllamaService:
             ),
             "t_minus_1_reminder": (
                 f"Hi {donor_name}, tomorrow is the blood donation drive! We look forward to seeing you at {venue} at {slot_time}. "
-                f"Keep your Life Share QR pass handy for seamless check-in."
+                f"Keep your Rakt Setu QR pass handy for seamless check-in."
             ),
             "cancellation_ack": (
                 f"Hi {donor_name}, we've received your cancellation for {campaign_name}. "
@@ -123,7 +123,7 @@ class OllamaService:
         AI Organizer Assistant answering questions regarding expected turnout, slot bottlenecks, waitlists, etc.
         """
         system_instruction = (
-            "You are the Life Share AI Campaign Turnout Intelligence Assistant. "
+            "You are the Rakt Setu AI Campaign Turnout Intelligence Assistant. "
             "You analyze campaign turnout metrics, slot occupancy, waitlist status, and attendance prediction. "
             "Provide concise, actionable insights strictly based on the provided campaign context. "
             "DO NOT invent data or give clinical advice. If data is not available, state that clearly."
@@ -158,7 +158,7 @@ class OllamaService:
             )
         elif "cancell" in q_lower or "slot" in q_lower:
             reply = (
-                f"Slot optimization is active. When a donor cancels, Life Share instantaneously frees the slot and promotes the next best waitlisted candidate, notifying them via Telegram."
+                f"Slot optimization is active. When a donor cancels, Rakt Setu instantaneously frees the slot and promotes the next best waitlisted candidate, notifying them via Telegram."
             )
         elif "summar" in q_lower or "overview" in q_lower:
             reply = (

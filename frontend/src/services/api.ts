@@ -16,7 +16,7 @@ export const api = axios.create({
 // Interceptor for attaching authorization token
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('lifeshare_token');
+    const token = localStorage.getItem('raktsetu_token') || localStorage.getItem('lifeshare_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -31,8 +31,9 @@ api.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       // Clear token if expired or invalid
-      const currentToken = localStorage.getItem('lifeshare_token');
+      const currentToken = localStorage.getItem('raktsetu_token') || localStorage.getItem('lifeshare_token');
       if (currentToken) {
+        localStorage.removeItem('raktsetu_token');
         localStorage.removeItem('lifeshare_token');
       }
     }
@@ -44,12 +45,12 @@ api.interceptors.response.use(
  * Production-safe error extraction helper:
  * Extracts user-friendly messages without exposing database traces or internal paths.
  */
-export function getApiErrorMessage(error: any, fallbackMessage = 'Unable to connect to Life Share services. Please try again.'): string {
+export function getApiErrorMessage(error: any, fallbackMessage = 'Unable to connect to Rakt Setu services. Please try again.'): string {
   if (!error) return fallbackMessage;
   if (axios.isAxiosError(error)) {
     if (!error.response) {
       // Network failure / server offline
-      return 'Unable to connect to Life Share backend. Please check your network connection or verify that the API server is online.';
+      return 'Unable to connect to Rakt Setu backend. Please check your network connection or verify that the API server is online.';
     }
     const detail = error.response.data?.detail || error.response.data?.message;
     if (typeof detail === 'string') return detail;
@@ -57,7 +58,7 @@ export function getApiErrorMessage(error: any, fallbackMessage = 'Unable to conn
     if (error.response.status === 404) return 'The requested resource was not found.';
     if (error.response.status === 403) return 'You do not have permission to perform this action.';
     if (error.response.status === 401) return 'Session expired or invalid credentials. Please sign in again.';
-    if (error.response.status >= 500) return 'Life Share service is temporarily encountering an issue. Please try again shortly.';
+    if (error.response.status >= 500) return 'Rakt Setu service is temporarily encountering an issue. Please try again shortly.';
   }
   return error.message || fallbackMessage;
 }

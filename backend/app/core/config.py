@@ -3,7 +3,7 @@ from pydantic_settings import BaseSettings
 from typing import Optional
 
 class Settings(BaseSettings):
-    PROJECT_NAME: str = "Life Share"
+    PROJECT_NAME: str = "Rakt Setu"
     VERSION: str = "1.0.0"
     API_V1_STR: str = "/api/v1"
     
@@ -17,14 +17,16 @@ class Settings(BaseSettings):
     SUPABASE_SERVICE_ROLE_KEY: Optional[str] = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
     
     # Auth
-    JWT_SECRET: str = os.getenv("JWT_SECRET", "lifeshare-secure-jwt-secret-key-2026-turnout-intelligence")
+    JWT_SECRET: str = os.getenv("JWT_SECRET", "raktsetu-dev-jwt-secret-change-in-production")
     JWT_ALGORITHM: str = "HS256"
+    SECRET_KEY: str = os.getenv("SECRET_KEY", "raktsetu-dev-jwt-secret-change-in-production")
+    ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
     
-    # Telegram Bot
-    TELEGRAM_BOT_TOKEN: str = os.getenv("TELEGRAM_BOT_TOKEN", "8411489361:AAHzJmDH-fBEut5qc5Medj8PtoT9rYcfSII")
-    TELEGRAM_BOT_USERNAME: str = os.getenv("TELEGRAM_BOT_USERNAME", "life_share_bot")
-    TELEGRAM_WEBHOOK_SECRET: str = os.getenv("TELEGRAM_WEBHOOK_SECRET", "lifeshare-tele-secret")
+    # Telegram Bot (configure via .env; leave empty for simulated mode)
+    TELEGRAM_BOT_TOKEN: str = os.getenv("TELEGRAM_BOT_TOKEN", "")
+    TELEGRAM_BOT_USERNAME: str = os.getenv("TELEGRAM_BOT_USERNAME", "rakt_setu_bot")
+    TELEGRAM_WEBHOOK_SECRET: str = os.getenv("TELEGRAM_WEBHOOK_SECRET", "raktsetu-tele-secret")
     
     # Ollama LLM
     OLLAMA_BASE_URL: str = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
@@ -32,7 +34,7 @@ class Settings(BaseSettings):
     
     # CORS Configuration
     # In production: set CORS_ORIGINS to your actual Netlify URL, e.g.:
-    # CORS_ORIGINS=https://life-share.netlify.app
+    # CORS_ORIGINS=https://rakt-setu.netlify.app
     # The allow_origin_regex in main.py also covers all *.netlify.app subdomains.
     CORS_ORIGINS: str = os.getenv(
         "CORS_ORIGINS", 

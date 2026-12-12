@@ -97,47 +97,6 @@
   animation: pulse-subtle 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-/* Blood Drop Animation — more refined */
-@keyframes blood-drop-fall {
-  0% {
-    transform: translateY(-60px) scaleY(0.8) scaleX(0.9);
-    opacity: 0;
-  }
-  15% {
-    transform: translateY(-40px) scaleY(1) scaleX(1);
-    opacity: 1;
-  }
-  75% {
-    transform: translateY(120px) scaleY(1.05) scaleX(0.95);
-    opacity: 1;
-  }
-  82% {
-    transform: translateY(140px) scaleY(0.6) scaleX(1.2);
-    opacity: 0.6;
-  }
-  90%, 100% {
-    transform: translateY(140px) scaleY(0) scaleX(0);
-    opacity: 0;
-  }
-}
-
-@keyframes ripple-ring {
-  0%, 75% {
-    transform: scale(0);
-    opacity: 0;
-    border-width: 3px;
-  }
-  80% {
-    transform: scale(0.5);
-    opacity: 0.8;
-    border-width: 3px;
-  }
-  100% {
-    transform: scale(2.5);
-    opacity: 0;
-    border-width: 1px;
-  }
-}
 
 /* Counter animation */
 @keyframes count-up {

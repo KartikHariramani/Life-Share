@@ -4,13 +4,19 @@ interface LogoProps {
   className?: string;
   size?: 'sm' | 'md' | 'lg';
   showTagline?: boolean;
+  variant?: 'light' | 'dark'; // 'light' = light text for dark bg, 'dark' = dark text for light bg
 }
 
-export const Logo: React.FC<LogoProps> = ({ className = '', size = 'md', showTagline = false }) => {
+export const Logo: React.FC<LogoProps> = ({
+  className = '',
+  size = 'md',
+  showTagline = false,
+  variant = 'dark',
+}) => {
   const iconSizes = {
-    sm: 'w-6 h-6',
-    md: 'w-8 h-8',
-    lg: 'w-10 h-10',
+    sm: 'w-7 h-7',
+    md: 'w-9 h-9',
+    lg: 'w-11 h-11',
   };
 
   const textSizes = {
@@ -19,40 +25,45 @@ export const Logo: React.FC<LogoProps> = ({ className = '', size = 'md', showTag
     lg: 'text-2xl',
   };
 
+  const primaryText = variant === 'light' ? 'text-white' : 'text-slate-900';
+  const accentText = variant === 'light' ? 'text-rose-400' : 'text-brand-600';
+  const taglineText = variant === 'light' ? 'text-slate-400' : 'text-slate-500';
+
   return (
     <div className={`flex items-center gap-2.5 ${className}`}>
-      {/* Custom Life Share SVG Icon: Interlocking Heart, Blood Drop, and Connected Nodes */}
-      <div className={`relative flex items-center justify-center rounded-xl bg-gradient-to-tr from-brand-700 via-brand-600 to-rose-500 text-white shadow-md shadow-brand-500/20 p-1.5 ${iconSizes[size]}`}>
+      {/* Rakt Setu SVG Icon: Deep-red blood drop bridged with a lifeline pulse */}
+      <div
+        className={`relative flex items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 via-brand-700 to-rose-700 text-white shadow-md shadow-brand-900/25 ring-1 ring-white/15 p-1.5 flex-shrink-0 ${iconSizes[size]}`}
+      >
         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-          {/* Blood Drop & Heart Fusion */}
           <path
-            d="M12 2.5C12 2.5 6 9.5 6 14.5C6 17.8137 8.68629 20.5 12 20.5C15.3137 20.5 18 17.8137 18 14.5C18 9.5 12 2.5 12 2.5Z"
+            d="M12 2.2C12 2.2 5.6 9.6 5.6 14.6C5.6 18.1346 8.46538 21 12 21C15.5346 21 18.4 18.1346 18.4 14.6C18.4 9.6 12 2.2 12 2.2Z"
             fill="currentColor"
-            fillOpacity="0.9"
+            fillOpacity="0.96"
           />
-          {/* Pulse Connection Line */}
           <path
-            d="M8.5 14.5H10.2L11.2 12.5L12.8 16.5L13.8 14.5H15.5"
-            stroke="white"
-            strokeWidth="1.5"
+            d="M7.6 14.7H9.8L11.0 12.2L12.7 16.9L13.9 14.7H16.4"
+            stroke="#FFFFFF"
+            strokeWidth="1.6"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          {/* Community Nodes */}
-          <circle cx="8.5" cy="14.5" r="1" fill="#FEF2F2" />
-          <circle cx="15.5" cy="14.5" r="1" fill="#FEF2F2" />
+          <path
+            d="M9.6 9.2C10.1 8.1 11.0 6.8 11.6 6.0"
+            stroke="#FECACA"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
         </svg>
       </div>
 
-      <div className="flex flex-col">
-        <div className="flex items-center gap-1">
-          <span className={`font-black tracking-tight text-slate-900 ${textSizes[size]}`}>
-            LIFE<span className="text-brand-600">SHARE</span>
-          </span>
-        </div>
+      <div className="flex flex-col leading-none">
+        <span className={`font-black tracking-tight ${primaryText} ${textSizes[size]}`}>
+          RAKT <span className={accentText}>SETU</span>
+        </span>
         {showTagline && (
-          <span className="text-[10px] font-medium tracking-wide text-slate-500 uppercase">
-            Connecting People. Mobilising Blood. Saving Lives.
+          <span className={`text-[10px] font-medium tracking-wide mt-0.5 hidden sm:block ${taglineText}`}>
+            Connecting Lives, One Drop at a Time
           </span>
         )}
       </div>

@@ -180,7 +180,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({ campaign, 
                   />
                   <span className="text-xs text-slate-400 font-bold hidden sm:block">OR</span>
                   <a
-                    href={`https://t.me/life_share_bot?start=${user?.id}`}
+                    href={`https://t.me/rakt_setu_bot?start=${user?.id}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex-1 w-full text-center px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-lg shadow-sm transition-all"
@@ -203,7 +203,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({ campaign, 
             </div>
 
             <p className="text-[11px] text-slate-500 leading-normal">
-              Life Share operates strictly on explicit consent. You can modify or revoke permissions anytime in your donor profile.
+              Rakt Setu operates strictly on explicit consent. You can modify or revoke permissions anytime in your donor profile.
             </p>
 
             <div className="space-y-2 text-xs">
@@ -236,7 +236,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({ campaign, 
           {/* Non-Medical Boundary Reminder */}
           <div className="text-[11px] text-slate-500 bg-slate-50 p-3 rounded-xl flex items-center gap-2 border border-slate-200">
             <ShieldCheck className="w-4 h-4 text-slate-400 flex-shrink-0" />
-            <span>Life Share is a mobilisation platform. No clinical screening is conducted here. Final medical eligibility is determined by authorized professionals at the venue.</span>
+            <span>Rakt Setu is a mobilisation platform. No clinical screening is conducted here. Final medical eligibility is determined by authorized professionals at the venue.</span>
           </div>
 
           {/* Footer CTA */}

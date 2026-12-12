@@ -48,7 +48,7 @@ export const OrganizerDashboard: React.FC = () => {
   const [targetCount, setTargetCount] = useState(200);
   const [slotDuration, setSlotDuration] = useState(30);
   const [maxPerSlot, setMaxPerSlot] = useState(20);
-  const [contact, setContact] = useState(user?.email || 'organizer@lifeshare.org');
+  const [contact, setContact] = useState(user?.email || '');
   const [formMsg, setFormMsg] = useState<string | null>(null);
 
   const fetchCampaigns = async () => {

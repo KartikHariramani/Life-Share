@@ -18,7 +18,7 @@ export const AIAssistantDrawer: React.FC<AIAssistantDrawerProps> = ({ campaignId
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       sender: 'ai',
-      text: 'Hello! I am your Life Share Turnout Intelligence Assistant. Ask me about expected turnout, slot bottlenecks, waitlist promotions, or campaign summaries.',
+      text: 'Hello! I am your Rakt Setu Turnout Intelligence Assistant. Ask me about expected turnout, slot bottlenecks, waitlist promotions, or campaign summaries.',
       source: 'ollama_qwen'
     }
   ]);
@@ -140,7 +140,7 @@ export const AIAssistantDrawer: React.FC<AIAssistantDrawerProps> = ({ campaignId
 
       {/* Non-medical boundary tag */}
       <div className="px-4 py-1.5 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-400 text-center">
-        Life Share AI answers campaign logistics and expected turnout. No medical advice provided.
+        Rakt Setu AI answers campaign logistics and expected turnout. No medical advice provided.
       </div>
 
       {/* Chat Input */}

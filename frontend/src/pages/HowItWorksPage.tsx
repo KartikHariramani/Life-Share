@@ -69,10 +69,10 @@ export const HowItWorksPage: React.FC<HowItWorksPageProps> = ({ setCurrentTab })
           The Turnout Intelligence Engine
         </span>
         <h1 className="text-3xl sm:text-5xl font-black text-slate-900">
-          How Life Share Works
+          How Rakt Setu Works
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
-          From the initial registration spark to verified arrival at the venue — Life Share connects organizers, donors, and volunteers into an unbroken loop of accountability.
+          From the initial registration spark to verified arrival at the venue — Rakt Setu connects organizers, donors, and volunteers into an unbroken loop of accountability.
         </p>
       </div>
 
