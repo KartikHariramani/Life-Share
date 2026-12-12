@@ -1,5 +1,9 @@
 import asyncio
-from fastapi import FastAPI
+import logging
+import time
+from collections import defaultdict, deque
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from app.core.config import settings
@@ -7,6 +11,13 @@ from app.core.database import Base, engine, SessionLocal
 from app.seeds.seed_data import seed_database
 from app.services.telegram_service import telegram_service
 from app.services.worker_service import production_worker
+
+logger = logging.getLogger(__name__)
+
+# In-memory sliding-window rate limiter for authentication endpoints
+_AUTH_RATE_BUCKETS: dict[str, deque[float]] = defaultdict(deque)
+_AUTH_RATE_LIMIT = 30  # requests per window
+_AUTH_RATE_WINDOW = 60.0  # seconds
 
 # Routers
 from app.api.auth import router as auth_router
@@ -20,6 +31,7 @@ from app.api.attendance import router as attendance_router
 from app.api.analytics import router as analytics_router
 from app.api.audit import router as audit_router
 from app.api.ai_assistant import router as ai_assistant_router
+from app.api.push import router as push_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -75,6 +87,44 @@ app.include_router(attendance_router, prefix=settings.API_V1_STR)
 app.include_router(analytics_router, prefix=settings.API_V1_STR)
 app.include_router(audit_router, prefix=settings.API_V1_STR)
 app.include_router(ai_assistant_router, prefix=settings.API_V1_STR)
+app.include_router(push_router, prefix=settings.API_V1_STR)
+
+
+@app.middleware("http")
+async def security_headers_and_rate_limit(request: Request, call_next):
+    # Rate limit auth login/register endpoints
+    if request.url.path in (
+        f"{settings.API_V1_STR}/auth/login",
+        f"{settings.API_V1_STR}/auth/register",
+    ):
+        client_ip = request.client.host if request.client else "unknown"
+        now = time.monotonic()
+        bucket = _AUTH_RATE_BUCKETS[client_ip]
+        while bucket and now - bucket[0] > _AUTH_RATE_WINDOW:
+            bucket.popleft()
+        if len(bucket) >= _AUTH_RATE_LIMIT:
+            return JSONResponse(
+                status_code=429,
+                content={"detail": "Too many authentication attempts. Please try again shortly."},
+                headers={"Retry-After": "60"},
+            )
+        bucket.append(now)
+
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(self), microphone=(), geolocation=()"
+    return response
+
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    logger.error(f"Unhandled exception on {request.method} {request.url.path}: {exc}", exc_info=True)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "An unexpected server error occurred. Please try again later."},
+    )
 
 @app.get("/")
 def root():
@@ -97,6 +147,16 @@ def health_check():
     except Exception:
         db_status = "error"
     return {"status": "ok", "database": db_status}
+
+@app.get("/ready")
+def readiness_check():
+    try:
+        db = SessionLocal()
+        db.execute(Base.metadata.tables["profiles"].select().limit(1))
+        db.close()
+        return {"ready": True, "database": "connected"}
+    except Exception:
+        return JSONResponse(status_code=503, content={"ready": False, "database": "unavailable"})
 
 @app.get("/health/ollama")
 async def health_ollama():

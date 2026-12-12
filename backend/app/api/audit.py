@@ -1,10 +1,10 @@
 from typing import List, Optional
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 from app.core.database import get_db
-from app.models.models import AuditLog
+from app.models.models import AuditLog, User
 from app.schemas.schemas import AuditLogResponse
-from app.core.security import security_bearer
+from app.api.auth import get_current_active_admin, get_current_user
 
 router = APIRouter(prefix="/audit", tags=["Audit Trail & Activity"])
 
@@ -13,10 +13,11 @@ def get_audit_logs(
     entity_type: Optional[str] = None,
     action: Optional[str] = None,
     limit: int = Query(50, le=200),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_admin: User = Depends(get_current_active_admin)
 ):
     """
-    Retrieve chronological audit logs for platform transparency and verification inspection.
+    Retrieve chronological audit logs (Admin only).
     """
     query = db.query(AuditLog)
     if entity_type:
@@ -30,11 +31,17 @@ def get_audit_logs(
 @router.get("/activity-feed")
 def get_live_activity_feed(
     limit: int = Query(20, le=50),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     """
-    Real-time formatted activity feed for live dashboard streams during hackathon demonstrations.
+    Formatted activity feed for Admin and Organizer dashboards only.
     """
+    if current_user.role not in ("admin", "organizer"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin or Organizer privileges required to view the activity feed."
+        )
     logs = db.query(AuditLog).order_by(AuditLog.created_at.desc()).limit(limit).all()
     
     feed = []

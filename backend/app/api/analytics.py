@@ -9,10 +9,22 @@ from app.api.auth import get_current_organizer, get_current_active_admin, get_cu
 router = APIRouter(prefix="/analytics", tags=["Analytics & Insights"])
 
 @router.get("/campaign/{campaign_id}", response_model=CampaignAnalytics)
-def get_campaign_analytics(campaign_id: str, db: Session = Depends(get_db)):
+def get_campaign_analytics(
+    campaign_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     camp = db.query(Campaign).filter(Campaign.id == campaign_id).first()
     if not camp:
         raise HTTPException(status_code=404, detail="Campaign not found")
+
+    if current_user.role != "admin" and not (
+        current_user.role == "organizer" and camp.organizer_id == current_user.id
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="You do not have permission to view analytics for this campaign.",
+        )
 
     regs = db.query(Registration).filter(Registration.campaign_id == campaign_id).all()
     attendances = db.query(Attendance).filter(Attendance.campaign_id == campaign_id).all()

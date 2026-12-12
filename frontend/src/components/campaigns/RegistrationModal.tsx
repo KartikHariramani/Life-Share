@@ -33,6 +33,14 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({ campaign, 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) {
+      setError('Please log in to your Rakt Setu account to register for this blood donation drive.');
+      return;
+    }
+    if (user.role !== 'donor') {
+      setError('Only donor accounts can register for blood donation drives.');
+      return;
+    }
     if (!selectedSlot) {
       setError('Please select a time slot.');
       return;
@@ -68,6 +76,54 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({ campaign, 
       setLoading(false);
     }
   };
+
+  if (!user) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+        <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+          <div className="flex items-start justify-between">
+            <h2 className="text-lg font-bold text-slate-900">Authentication Required</h2>
+            <button onClick={onClose} className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          <p className="text-sm text-slate-600">
+            Please log in to your Rakt Setu account to register for this blood donation drive.
+          </p>
+          <button
+            onClick={onClose}
+            className="w-full py-2.5 rounded-xl bg-brand-600 text-white text-sm font-bold hover:bg-brand-700"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (user.role !== 'donor') {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+        <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+          <div className="flex items-start justify-between">
+            <h2 className="text-lg font-bold text-slate-900">Donor Account Required</h2>
+            <button onClick={onClose} className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          <p className="text-sm text-slate-600">
+            You are signed in as <strong className="capitalize">{user.role}</strong>. Only donor accounts can register for blood donation drive time slots.
+          </p>
+          <button
+            onClick={onClose}
+            className="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800"
+          >
+            Got it
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-150">

@@ -2,18 +2,17 @@ import React, { useState, useEffect } from 'react';
 import { Campaign } from '../types';
 import { campaignService, getApiErrorMessage } from '../services/api';
 import { CampaignCard } from '../components/campaigns/CampaignCard';
-import { RegistrationModal } from '../components/campaigns/RegistrationModal';
 import { Search, Droplet, RefreshCw, AlertCircle } from 'lucide-react';
 
 interface CampaignsPageProps {
   setCurrentTab: (tab: string) => void;
   setSelectedCampaign: (c: Campaign) => void;
+  onRequestRegistration: (c: Campaign) => void;
 }
 
-export const CampaignsPage: React.FC<CampaignsPageProps> = ({ setCurrentTab, setSelectedCampaign }) => {
+export const CampaignsPage: React.FC<CampaignsPageProps> = ({ setCurrentTab, setSelectedCampaign, onRequestRegistration }) => {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedRegCamp, setSelectedRegCamp] = useState<Campaign | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -99,23 +98,11 @@ export const CampaignsPage: React.FC<CampaignsPageProps> = ({ setCurrentTab, set
                 setSelectedCampaign(c);
                 setCurrentTab('campaign_detail');
               }}
-              onQuickRegister={(c) => setSelectedRegCamp(c)}
+              onQuickRegister={(c) => onRequestRegistration(c)}
             />
           ))
         )}
       </div>
-
-      {/* Registration Modal */}
-      {selectedRegCamp && (
-        <RegistrationModal
-          campaign={selectedRegCamp}
-          onClose={() => setSelectedRegCamp(null)}
-          onSuccess={(reg) => {
-            setSelectedRegCamp(null);
-            setCurrentTab('donor');
-          }}
-        />
-      )}
     </div>
   );
 };

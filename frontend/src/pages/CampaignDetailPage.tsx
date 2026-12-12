@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Campaign } from '../types';
 import { SlotSelector } from '../components/campaigns/SlotSelector';
-import { RegistrationModal } from '../components/campaigns/RegistrationModal';
 import { 
   Calendar, 
   Clock, 
@@ -18,10 +17,10 @@ import {
 interface CampaignDetailPageProps {
   campaign: Campaign | null;
   setCurrentTab: (tab: string) => void;
+  onRequestRegistration: (c: Campaign) => void;
 }
 
-export const CampaignDetailPage: React.FC<CampaignDetailPageProps> = ({ campaign, setCurrentTab }) => {
-  const [showRegModal, setShowRegModal] = useState(false);
+export const CampaignDetailPage: React.FC<CampaignDetailPageProps> = ({ campaign, setCurrentTab, onRequestRegistration }) => {
 
   if (!campaign) {
     return (
@@ -123,7 +122,7 @@ export const CampaignDetailPage: React.FC<CampaignDetailPageProps> = ({ campaign
         {/* Call to Action Button */}
         <div className="pt-2 flex items-center gap-4">
           <button
-            onClick={() => setShowRegModal(true)}
+            onClick={() => onRequestRegistration(campaign)}
             className="flex-1 sm:flex-none px-8 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md shadow-brand-500/20 transition-all flex items-center justify-center gap-2"
           >
             <span>Book My Time Slot</span>
@@ -144,7 +143,7 @@ export const CampaignDetailPage: React.FC<CampaignDetailPageProps> = ({ campaign
         <SlotSelector
           slots={campaign.slots}
           selectedSlot={null}
-          onSelectSlot={() => setShowRegModal(true)}
+          onSelectSlot={() => onRequestRegistration(campaign)}
         />
       </div>
 
@@ -169,18 +168,6 @@ export const CampaignDetailPage: React.FC<CampaignDetailPageProps> = ({ campaign
           </p>
         </div>
       </div>
-
-      {/* Registration Modal Popup */}
-      {showRegModal && (
-        <RegistrationModal
-          campaign={campaign}
-          onClose={() => setShowRegModal(false)}
-          onSuccess={(reg) => {
-            setShowRegModal(false);
-            setCurrentTab('donor');
-          }}
-        />
-      )}
     </div>
   );
 };

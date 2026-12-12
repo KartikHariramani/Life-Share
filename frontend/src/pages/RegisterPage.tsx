@@ -19,9 +19,10 @@ import {
 
 interface RegisterPageProps {
   setCurrentTab: (tab: string) => void;
+  onAuthSuccess?: (role: 'donor' | 'organizer') => void;
 }
 
-export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentTab }) => {
+export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentTab, onAuthSuccess }) => {
   const { login } = useAuth();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -63,7 +64,11 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentTab }) => 
       localStorage.setItem('raktsetu_token', data.access_token);
       localStorage.removeItem('lifeshare_token');
       await login(trimmedEmail, password);
-      setCurrentTab(role);
+      if (onAuthSuccess) {
+        onAuthSuccess(role);
+      } else {
+        setCurrentTab(role);
+      }
     } catch (err: any) {
       setError(getApiErrorMessage(err, 'Registration failed.'));
     } finally {

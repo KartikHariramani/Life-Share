@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Campaign } from '../types';
 import { campaignService } from '../services/api';
 import { CampaignCard } from '../components/campaigns/CampaignCard';
-import { RegistrationModal } from '../components/campaigns/RegistrationModal';
 import {
   Heart,
   ArrowRight,
@@ -43,12 +42,12 @@ const bloodGroups = Object.keys(bloodCompatibility);
 interface LandingPageProps {
   setCurrentTab: (tab: string) => void;
   setSelectedCampaign: (c: Campaign) => void;
+  onRequestRegistration: (c: Campaign) => void;
 }
 
-export const LandingPage: React.FC<LandingPageProps> = ({ setCurrentTab, setSelectedCampaign }) => {
+export const LandingPage: React.FC<LandingPageProps> = ({ setCurrentTab, setSelectedCampaign, onRequestRegistration }) => {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [loadingCampaigns, setLoadingCampaigns] = useState(true);
-  const [selectedRegCamp, setSelectedRegCamp] = useState<Campaign | null>(null);
   const [currentImageIdx, setCurrentImageIdx] = useState(0);
   const [selectedBloodGroup, setSelectedBloodGroup] = useState<string>('O-');
 
@@ -235,7 +234,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ setCurrentTab, setSele
                   setSelectedCampaign(c);
                   setCurrentTab('campaign_detail');
                 }}
-                onQuickRegister={(c) => setSelectedRegCamp(c)}
+                onQuickRegister={(c) => onRequestRegistration(c)}
               />
             ))
           )}
@@ -528,16 +527,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ setCurrentTab, setSele
         </div>
       </section>
 
-      {selectedRegCamp && (
-        <RegistrationModal
-          campaign={selectedRegCamp}
-          onClose={() => setSelectedRegCamp(null)}
-          onSuccess={() => {
-            setSelectedRegCamp(null);
-            setCurrentTab('donor');
-          }}
-        />
-      )}
     </div>
   );
 };

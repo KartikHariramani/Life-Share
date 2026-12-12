@@ -18,9 +18,10 @@ import {
 
 interface LoginPageProps {
   setCurrentTab: (tab: string) => void;
+  onAuthSuccess?: () => void;
 }
 
-export const LoginPage: React.FC<LoginPageProps> = ({ setCurrentTab }) => {
+export const LoginPage: React.FC<LoginPageProps> = ({ setCurrentTab, onAuthSuccess }) => {
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -43,7 +44,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ setCurrentTab }) => {
     setError(null);
     try {
       await login(trimmedEmail, password);
-      setCurrentTab('landing');
+      if (onAuthSuccess) {
+        onAuthSuccess();
+      } else {
+        setCurrentTab('landing');
+      }
     } catch (err: any) {
       setError(getApiErrorMessage(err, 'Invalid email or password.'));
     } finally {

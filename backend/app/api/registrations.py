@@ -52,6 +52,11 @@ async def create_registration(
     Slot capacity is checked and allocated atomically.
     """
     donor = current_user
+    if donor.role != "donor":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only donor accounts can register for blood donation drives."
+        )
 
     # Verify Campaign
     campaign = db.query(Campaign).filter(Campaign.id == reg_in.campaign_id).first()
@@ -167,7 +172,10 @@ async def confirm_registration(
         raise HTTPException(status_code=404, detail="Registration not found")
 
     # Authorization / IDOR Protection
-    if current_user.role == "donor" and reg.donor_id != current_user.id:
+    campaign = db.query(Campaign).filter(Campaign.id == reg.campaign_id).first()
+    is_owner = reg.donor_id == current_user.id
+    is_campaign_organizer = current_user.role == "organizer" and campaign and campaign.organizer_id == current_user.id
+    if not (is_owner or current_user.role == "admin" or is_campaign_organizer):
         raise HTTPException(status_code=403, detail="You do not have permission to confirm this registration.")
 
     before_state = {"status": reg.status, "predicted_score": reg.predicted_attendance_score}
@@ -229,7 +237,10 @@ async def cancel_registration(
         raise HTTPException(status_code=404, detail="Registration not found")
 
     # Authorization / IDOR Protection
-    if current_user.role == "donor" and reg.donor_id != current_user.id:
+    campaign = db.query(Campaign).filter(Campaign.id == reg.campaign_id).first()
+    is_owner = reg.donor_id == current_user.id
+    is_campaign_organizer = current_user.role == "organizer" and campaign and campaign.organizer_id == current_user.id
+    if not (is_owner or current_user.role == "admin" or is_campaign_organizer):
         raise HTTPException(status_code=403, detail="You do not have permission to cancel this registration.")
 
     before_state = {"status": reg.status, "slot": reg.slot_time}

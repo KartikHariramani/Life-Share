@@ -58,9 +58,18 @@ def get_campaign_attendance(
     return res
 
 @router.get("/qr-image/{qr_token}")
-def get_qr_image(qr_token: str):
+def get_qr_image(
+    qr_token: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     """
-    Return Base64 QR code PNG for the given secure token.
+    Return Base64 QR code PNG for the given secure token (authenticated & authorized).
     """
+    reg = db.query(Registration).filter(Registration.qr_token == qr_token).first()
+    if not reg:
+        raise HTTPException(status_code=404, detail="QR pass not found")
+    if current_user.role == "donor" and reg.donor_id != current_user.id:
+        raise HTTPException(status_code=403, detail="You do not have permission to access this QR pass.")
     data_url = qr_service.generate_qr_image_base64(qr_token)
     return {"data_url": data_url, "qr_token": qr_token}
