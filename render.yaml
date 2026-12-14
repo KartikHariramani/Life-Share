@@ -1,28 +1,28 @@
-# Rakt Setu Backend — Render.com Deployment Configuration
-# https://render.com/docs/deploy-fastapi
-
+# Node.js API deployment on Render
 services:
   - type: web
     name: raktsetu-backend
-    runtime: python
+    runtime: node
     rootDir: backend
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    buildCommand: npm ci
+    startCommand: npm start
     envVars:
-      - key: ENVIRONMENT
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
         value: production
-      - key: DATABASE_URL
-        sync: false  # Set manually in Render dashboard
+      - key: DATABASE_PATH
+        value: ./data/lifeshare.db
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGINS
-        sync: false  # Set to your Netlify URL
+        sync: false
       - key: TELEGRAM_BOT_TOKEN
         sync: false
       - key: TELEGRAM_BOT_USERNAME
         value: rakt_setu_bot
       - key: OLLAMA_BASE_URL
-        value: ""  # Disabled in production; graceful fallback
+        value: ""
       - key: OLLAMA_MODEL
         value: qwen2.5:latest
     healthCheckPath: /health

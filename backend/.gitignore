@@ -1,9 +1,6 @@
 .env
 .env.local
 *.env
-__pycache__/
-*.pyc
+node_modules/
+data/
 *.db
-.pytest_cache/
-venv/
-.venv/
