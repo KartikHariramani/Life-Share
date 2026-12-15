@@ -6,14 +6,10 @@ import {
   ShieldCheck, 
   CheckCircle2, 
   XCircle, 
-  AlertTriangle, 
-  Search, 
   RefreshCw, 
   Activity, 
   Users, 
-  Layers, 
-  Calendar, 
-  FileText
+  Calendar
 } from 'lucide-react';
 
 export const AdminDashboard: React.FC = () => {

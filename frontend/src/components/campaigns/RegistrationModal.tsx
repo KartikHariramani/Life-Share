@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Campaign, Registration } from '../../types';
 import { SlotSelector } from './SlotSelector';
 import { registrationService } from '../../services/api';
@@ -20,9 +20,17 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({ campaign, 
   );
   const [fullName, setFullName] = useState(user?.full_name || '');
   const [email, setEmail] = useState(user?.email || '');
-  const [phone, setPhone] = useState(user?.phone || '+91 98901 12345');
-  const [telegramChatId, setTelegramChatId] = useState(user?.telegram_chat_id || '200001');
+  const [phone, setPhone] = useState(user?.phone || '+91 ');
   const [language, setLanguage] = useState(user?.preferred_language || 'en');
+
+  // Prevent background body scroll when modal is open on mobile/desktop
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, []);
   
   // Explicit Consent Checkboxes (Unchecked by default)
   const [consentCampaign, setConsentCampaign] = useState(false);
@@ -58,7 +66,6 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({ campaign, 
         full_name: fullName,
         email: email,
         phone: phone,
-        telegram_chat_id: telegramChatId,
         preferred_language: language,
       });
 
@@ -126,10 +133,10 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({ campaign, 
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100">
-        {/* Header */}
-        <div className="p-6 border-b border-slate-100 flex items-start justify-between">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-150">
+      <div className="bg-white rounded-none sm:rounded-3xl max-w-xl w-full h-[100dvh] sm:h-auto sm:max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100 flex flex-col">
+        {/* Sticky Header */}
+        <div className="sticky top-0 z-10 bg-white p-5 sm:p-6 border-b border-slate-100 flex items-start justify-between">
           <div>
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-brand-50 text-brand-700 border border-brand-200">
               Donor Mobilisation Registration
@@ -225,28 +232,18 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({ campaign, 
               </div>
 
               <div className="col-span-1 sm:col-span-2">
-                <label className="block text-xs font-medium text-slate-700 mb-2">Telegram Notification Setup</label>
-                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 bg-sky-50 border border-sky-100 p-3 rounded-xl">
-                  <input
-                    type="text"
-                    value={telegramChatId}
-                    onChange={(e) => setTelegramChatId(e.target.value)}
-                    placeholder="Enter manually or connect below"
-                    className="w-full sm:w-1/3 px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500"
-                  />
-                  <span className="text-xs text-slate-400 font-bold hidden sm:block">OR</span>
-                  <a
-                    href={`https://t.me/rakt_setu_bot?start=${user?.id}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 w-full text-center px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-lg shadow-sm transition-all"
-                  >
-                    🚀 Connect Telegram Automatically
-                  </a>
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">Telegram Notifications</label>
+                <div className={`p-3 rounded-xl border text-xs ${
+                  user.telegram_chat_id
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                    : 'bg-sky-50 border-sky-200 text-sky-900'
+                }`}>
+                  {user.telegram_chat_id ? (
+                    <span className="font-semibold">Telegram Connected — reminders &amp; waitlist alerts will be delivered to your linked account.</span>
+                  ) : (
+                    <span>Telegram is not linked yet. You can connect <strong>@raktsetuubot</strong> securely from your Donor Dashboard anytime.</span>
+                  )}
                 </div>
-                <p className="text-[10px] text-slate-500 mt-1">
-                  Clicking the button will open Telegram. Click "Start" and we will instantly receive your Chat ID to send you slot notifications!
-                </p>
               </div>
             </div>
           </div>

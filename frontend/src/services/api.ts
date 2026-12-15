@@ -218,6 +218,39 @@ export const aiAssistantService = {
 };
 
 export const telegramService = {
+  getBotStatus: async () => {
+    const res = await api.get('/telegram/bot-status');
+    return res.data;
+  },
+  getConnectionStatus: async () => {
+    const res = await api.get('/telegram/connection-status');
+    return res.data;
+  },
+  generateLinkToken: async (): Promise<{ token: string; expires_at: string; bot_username: string; deep_link: string }> => {
+    const res = await api.post('/telegram/link-token');
+    return res.data;
+  },
+  disconnect: async () => {
+    const res = await api.post('/telegram/disconnect');
+    return res.data;
+  },
+  getPreferences: async () => {
+    const res = await api.get('/telegram/preferences');
+    return res.data;
+  },
+  updatePreferences: async (prefs: {
+    emergency_alerts?: boolean;
+    campaign_notifications?: boolean;
+    donation_reminders?: boolean;
+    request_updates?: boolean;
+  }) => {
+    const res = await api.put('/telegram/preferences', prefs);
+    return res.data;
+  },
+  sendTestNotification: async () => {
+    const res = await api.post('/telegram/test-notification');
+    return res.data;
+  },
   sendReminder: async (registration_id: string, reminder_type = 't_minus_1_reminder') => {
     const res = await api.post(`/telegram/send-reminder/${registration_id}`, null, { params: { reminder_type } });
     return res.data;
