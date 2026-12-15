@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { aiAssistantService } from '../../services/api';
-import { Sparkles, Send, Bot, User, X, MessageSquare, AlertCircle } from 'lucide-react';
+import { Sparkles, Send, Bot, User, X } from 'lucide-react';
 
 interface AIAssistantDrawerProps {
   campaignId?: string;

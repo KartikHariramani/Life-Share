@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Registration } from '../types';
-import { registrationService } from '../services/api';
+import { registrationService, telegramService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { PredictionBadge } from '../components/campaigns/PredictionBadge';
 import { QRPassCard } from '../components/donor/QRPassCard';
 import { ConsentSettingsCard } from '../components/donor/ConsentSettingsCard';
+import { TelegramSettingsCard } from '../components/donor/TelegramSettingsCard';
 import { 
   Heart, 
   Calendar, 
@@ -13,9 +14,7 @@ import {
   CheckCircle2, 
   XCircle, 
   QrCode, 
-  MessageSquare, 
   RefreshCw, 
-  ShieldCheck, 
   Sparkles,
   Send,
   ExternalLink
@@ -32,6 +31,20 @@ export const DonorDashboard: React.FC<DonorDashboardProps> = ({ setCurrentTab })
   const [selectedReg, setSelectedReg] = useState<Registration | null>(null);
   const [loading, setLoading] = useState(false);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+  const [connectingTg, setConnectingTg] = useState(false);
+
+  const handleQuickConnectTelegram = async () => {
+    setConnectingTg(true);
+    try {
+      const data = await telegramService.generateLinkToken();
+      window.open(data.deep_link, '_blank', 'noopener,noreferrer');
+      setActionSuccess(`Opening ${data.bot_username} in Telegram — tap Start to finish linking your account.`);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setConnectingTg(false);
+    }
+  };
 
   const fetchRegistrations = async () => {
     setLoading(true);
@@ -112,7 +125,7 @@ export const DonorDashboard: React.FC<DonorDashboardProps> = ({ setCurrentTab })
       )}
 
       {/* Telegram Bot Connection Status Card */}
-      <div className="bg-sky-950/30 rounded-2xl border border-sky-900/50 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="bg-slate-900 rounded-2xl border border-slate-800 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-sky-600 text-white shadow-sm flex-shrink-0">
             <Send className="w-5 h-5" />
@@ -122,21 +135,21 @@ export const DonorDashboard: React.FC<DonorDashboardProps> = ({ setCurrentTab })
               <h3 className="text-xs font-bold text-white uppercase tracking-wider">Official Telegram Mobilisation Bot</h3>
               <span className="px-2 py-0.5 rounded-full bg-emerald-900/40 text-emerald-400 border border-emerald-800 text-[10px] font-bold">ACTIVE</span>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Connect with <strong className="text-white">@rakt_setu_bot</strong> to receive instant slot confirmations, reminders, and waitlist promotion alerts.
+            <p className="text-xs text-slate-300 mt-0.5">
+              Connect with <strong className="text-white">@raktsetuubot</strong> to receive instant slot confirmations, reminders, and waitlist promotion alerts.
             </p>
           </div>
         </div>
 
-        <a
-          href={`https://t.me/rakt_setu_bot?start=${user?.id}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition-all flex-shrink-0"
+        <button
+          type="button"
+          onClick={handleQuickConnectTelegram}
+          disabled={connectingTg}
+          className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-1.5 transition-all flex-shrink-0 disabled:opacity-60"
         >
-          <span>Connect with Telegram</span>
+          <span>{connectingTg ? 'Generating Link...' : 'Connect with Telegram'}</span>
           <ExternalLink className="w-3.5 h-3.5" />
-        </a>
+        </button>
       </div>
 
       {/* Main Grid: Left Slot Card & Right Pass */}
@@ -144,7 +157,7 @@ export const DonorDashboard: React.FC<DonorDashboardProps> = ({ setCurrentTab })
         {/* Left Column: Registrations List & Slot Management */}
         <div className="lg:col-span-7 space-y-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
+            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Calendar className="w-4 h-4 text-brand-500" />
               <span>My Enrolled Drives</span>
             </h2>
@@ -281,12 +294,15 @@ export const DonorDashboard: React.FC<DonorDashboardProps> = ({ setCurrentTab })
 
           {/* Explicit Consent Governance Card */}
           <ConsentSettingsCard />
+
+          {/* Telegram Connection & Notification Preferences */}
+          <TelegramSettingsCard />
         </div>
 
         {/* Right Column: Digital QR Pass Display */}
         <div className="lg:col-span-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
+            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <QrCode className="w-4 h-4 text-brand-500" />
               <span>Digital Attendance QR Pass</span>
             </h2>
