@@ -9,9 +9,7 @@ import {
   Tooltip, 
   ResponsiveContainer, 
   Cell,
-  Legend,
-  AreaChart,
-  Area
+  Legend
 } from 'recharts';
 
 interface TurnoutChartsProps {
@@ -19,7 +17,6 @@ interface TurnoutChartsProps {
 }
 
 export const TurnoutCharts: React.FC<TurnoutChartsProps> = ({ analytics }) => {
-  const funnelData = analytics.attendance_funnel || [];
   const slotData = analytics.slot_distribution || [];
 
   const comparisonData = [

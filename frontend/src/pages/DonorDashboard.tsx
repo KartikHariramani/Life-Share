@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { PredictionBadge } from '../components/campaigns/PredictionBadge';
 import { QRPassCard } from '../components/donor/QRPassCard';
 import { ConsentSettingsCard } from '../components/donor/ConsentSettingsCard';
+import { TelegramSettingsCard } from '../components/donor/TelegramSettingsCard';
 import { 
   Heart, 
   Calendar, 
@@ -13,9 +14,7 @@ import {
   CheckCircle2, 
   XCircle, 
   QrCode, 
-  MessageSquare, 
   RefreshCw, 
-  ShieldCheck, 
   Sparkles,
   Send,
   ExternalLink
@@ -281,6 +280,9 @@ export const DonorDashboard: React.FC<DonorDashboardProps> = ({ setCurrentTab })
 
           {/* Explicit Consent Governance Card */}
           <ConsentSettingsCard />
+
+          {/* Telegram Connection & Notification Preferences */}
+          <TelegramSettingsCard />
         </div>
 
         {/* Right Column: Digital QR Pass Display */}
